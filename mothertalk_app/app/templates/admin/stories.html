@@ -1,0 +1,43 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Stories</h1>
+<p class="section-sub" style="text-align:left; margin-left:0">Every story in the catalogue, whatever its status. Approving makes it live for learners at once. Rejecting or deleting removes the story and its story file for good.</p>
+
+<div class="panel-section">
+  <div class="table-scroll">
+  <table class="report">
+    <tr><th>Story</th><th>Language</th><th>Level</th><th>Status</th><th>Contributor</th><th>Created</th><th>Actions</th></tr>
+    {% for row in rows %}
+    {% set s = row.story %}
+    <tr>
+      <td><strong>{{ s.title }}</strong>{% if s.description %}<br><small>{{ s.description }}</small>{% endif %}</td>
+      <td>{{ s.language }}</td>
+      <td>{{ s.level }}</td>
+      <td><span class="status-pill status-{{ s.status }}">{{ s.status }}</span></td>
+      <td>{{ row.contributor }}</td>
+      <td>{{ s.created.strftime("%d %b %Y") if s.created else "&mdash;" }}</td>
+      <td>
+        {% if s.status != "approved" %}
+        <form class="inline-form" method="post" action="{{ url_for('admin.approve', story_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Approve</button>
+        </form>
+        <form class="inline-form" method="post" action="{{ url_for('admin.reject', story_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="secondary">Reject</button>
+        </form>
+        {% else %}
+        <form class="inline-form" method="post" action="{{ url_for('admin.delete_story', story_id=s.id) }}" onsubmit="return confirm('Delete {{ s.title }} for good?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="secondary">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No stories yet.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

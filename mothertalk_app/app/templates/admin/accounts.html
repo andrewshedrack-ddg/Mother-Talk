@@ -1,0 +1,98 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Accounts</h1>
+<p class="section-sub" style="text-align:left; margin-left:0">Admin accounts only. Admins are created here, never from the public register page. The secret code is checked at the admin login page, and it is never shown on any page.</p>
+
+<div class="panel-section">
+  <h2>Admin accounts</h2>
+  <div class="table-scroll">
+  <table class="report">
+    <tr><th>Username</th><th>Full name</th><th>Secret code</th><th>Two-factor</th><th>Status</th><th>Set secret code</th><th>Account</th></tr>
+    {% for row in rows %}
+    {% set u = row.user %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.full_name or "&mdash;" }}</td>
+      <td>{{ row.masked_code }}</td>
+      <td>{{ "On" if row.two_factor else "Off" }}</td>
+      <td>{{ "Active" if u.is_active else "Deactivated" }}</td>
+      <td>
+        <form class="roleform" method="post" action="{{ url_for('admin.set_secret_code', user_id=u.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="password" name="admission_number" placeholder="New secret code" style="max-width:160px" inputmode="numeric" autocomplete="off">
+          <button type="submit">Set</button>
+        </form>
+      </td>
+      <td>
+        {% if u.id != current_user.id %}
+          {% if u.is_active %}
+          <form class="inline-form" method="post" action="{{ url_for('admin.deactivate', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secondary">Deactivate</button>
+          </form>
+          {% else %}
+          <form class="inline-form" method="post" action="{{ url_for('admin.activate', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Reactivate</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No admin accounts.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+
+<div class="panel-section">
+  <h2>Create a new admin</h2>
+  <p>The new admin logs in on the admin login page with their name and this secret code, then sets up two-factor login the first time they sign in.</p>
+  <form method="post" action="{{ url_for('admin.create_admin_account') }}" style="margin:0; max-width:520px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" required autocomplete="off"></label>
+    <label>Full name <input name="full_name" autocomplete="off"></label>
+    <label>Secret code
+      <span class="pw-wrap">
+        <input type="password" name="admission_number" required inputmode="numeric" autocomplete="off" placeholder="Secret code">
+        <button type="button" class="pw-toggle">Show</button>
+      </span>
+    </label>
+    <label>Password
+      <span class="pw-wrap">
+        <input type="password" name="password" required autocomplete="new-password">
+        <button type="button" class="pw-toggle">Show</button>
+      </span>
+    </label>
+    <button type="submit">Create admin</button>
+  </form>
+</div>
+
+<div class="panel-section">
+  <h2>Change my password</h2>
+  <p>You can only change your own password. Nobody can change another admin's password from here. New passwords need at least 10 characters, with letters and numbers.</p>
+  <form method="post" action="{{ url_for('admin.change_own_password') }}" style="margin:0; max-width:520px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Current password
+      <span class="pw-wrap">
+        <input type="password" name="current_password" required autocomplete="current-password">
+        <button type="button" class="pw-toggle">Show</button>
+      </span>
+    </label>
+    <label>New password
+      <span class="pw-wrap">
+        <input type="password" name="new_password" required autocomplete="new-password">
+        <button type="button" class="pw-toggle">Show</button>
+      </span>
+    </label>
+    <label>New password again
+      <span class="pw-wrap">
+        <input type="password" name="confirm_password" required autocomplete="new-password">
+        <button type="button" class="pw-toggle">Show</button>
+      </span>
+    </label>
+    <button type="submit">Change my password</button>
+  </form>
+</div>
+{% endblock %}

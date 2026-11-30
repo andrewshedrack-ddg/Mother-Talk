@@ -1,0 +1,59 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Users</h1>
+<p class="section-sub" style="text-align:left; margin-left:0">Every account. Change a person's role, or deactivate an account that should no longer be able to log in. A deactivated account keeps its data and can be reactivated. You cannot deactivate your own account.</p>
+
+<div class="panel-section">
+  <form method="get" action="{{ url_for('admin.users') }}" style="max-width:none; margin:0 0 1rem">
+    <label>Search by username <input type="text" name="q" value="{{ query }}" placeholder="e.g. andrew" style="max-width:280px"></label>
+    <button type="submit">Search</button>
+    {% if query %}<a href="{{ url_for('admin.users') }}" style="margin-left:.8rem">Show all</a>{% endif %}
+  </form>
+  <div class="table-scroll">
+  <table class="report">
+    <tr><th>Username</th><th>Full name</th><th>Role</th><th>Level</th><th>XP</th><th>Streak</th><th>Stories completed</th><th>Status</th><th>Change role</th><th>Account</th></tr>
+    {% for row in rows %}
+    {% set u = row.user %}
+    <tr>
+      <td>{{ u.username }}</td>
+      <td>{{ u.full_name or "&mdash;" }}</td>
+      <td>{{ u.role }}</td>
+      <td>{{ row.level }}</td>
+      <td>{{ row.xp }}</td>
+      <td>{{ row.streak }} day{{ "s" if row.streak != 1 else "" }}</td>
+      <td>{{ row.stories_completed }}</td>
+      <td>{{ "Active" if u.is_active else "Deactivated" }}</td>
+      <td>
+        <form class="roleform" method="post" action="{{ url_for('admin.set_role', user_id=u.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="role">
+            <option value="learner" {% if u.role=='learner' %}selected{% endif %}>learner</option>
+            <option value="contributor" {% if u.role=='contributor' %}selected{% endif %}>contributor</option>
+            <option value="admin" {% if u.role=='admin' %}selected{% endif %}>admin</option>
+          </select>
+          <button type="submit">Set</button>
+        </form>
+      </td>
+      <td>
+        {% if u.id != current_user.id %}
+          {% if u.is_active %}
+          <form class="inline-form" method="post" action="{{ url_for('admin.deactivate', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="secondary">Deactivate</button>
+          </form>
+          {% else %}
+          <form class="inline-form" method="post" action="{{ url_for('admin.activate', user_id=u.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Reactivate</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="10">No accounts match.</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</div>
+{% endblock %}

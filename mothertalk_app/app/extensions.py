@@ -4,7 +4,7 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_wtf.csrf import CSRFProtect
 
-# Flood protection: generous defaults for a class demo, strict where it
+# Flood protection: generous defaults for normal use, strict where it
 # matters (login is limited per-route in app/auth). In-memory storage is
 # right for PythonAnywhere free tier, which runs a single worker.
 limiter = Limiter(

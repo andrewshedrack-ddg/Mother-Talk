@@ -181,7 +181,7 @@ never stored as a drifting counter:
 
 | NFR | How the build addresses it |
 |---|---|
-| Security | Hashed passwords (min 8 chars), session auth, role checks on every protected route, only approved content is public, CSRF tokens on every HTML form, rate limiting on login and API routes, no demo accounts ship with a fresh install, the app refuses to start without a real SECRET_KEY |
+| Security | Hashed passwords (min 8 chars), session auth, role checks on every protected route, only approved content is public, CSRF tokens on every HTML form, rate limiting on login and API routes, no sample accounts ship with a fresh install, the app refuses to start without a real SECRET_KEY |
 | Performance | Stories are small JSON files; scenes load one at a time; MP3s are compressed (about 12 KB per second) |
 | Availability | PWA service worker caches pages, stories and audio for offline use |
 | Usability | Mobile-first cultural theme, one-tap choices, a story is playable within a minute of opening the app |
@@ -201,7 +201,7 @@ python run.py
 
 First run creates `instance/mothertalk.db` and seeds the six catalogue
 stories as approved, and AUDIO_RECORDING rows for the MP3 clips on
-disk, with real file sizes. No demo accounts are seeded: the old
+disk, with real file sizes. No sample accounts are seeded: the old
 learner/contributor/admin accounts with published passwords were a
 security hole. Create the first admin with:
 
@@ -213,7 +213,7 @@ It prompts for a username and a (hidden, confirmed) password.
 
 ## 9. Honest limitations of this build
 
-- Demo story phrases await native-speaker review (stated in the app footer).
+- Story phrases await native-speaker review (stated in the app footer).
 - Recorded audio currently covers the flagship Kikuyu story; other stories
   gain clips through the contributor flow.
 - Every functional requirement in the design that this build covers

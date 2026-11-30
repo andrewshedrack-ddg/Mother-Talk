@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="description" content="MotherTalk — learn indigenous African languages through living stories. Kikuyu, Kamba, Swahili, Dholuo and Luganda.">
+  <meta name="description" content="MotherTalk — learn indigenous African languages through living stories. Swahili and Kikuyu first.">
   <title>MotherTalk — Learn African languages through stories</title>
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
@@ -20,17 +20,23 @@
       <span class="brand-text"><span class="brand-name">MotherTalk</span><span class="brand-tag">Your voice, your ideas, our journey</span></span>
     </a>
     <nav>
-      <a href="{{ url_for('story.leaderboard') }}">Board</a>
       {% if current_user.is_authenticated %}
+      <a href="{{ url_for('story.leaderboard') }}">Leaderboard</a>
       <a href="{{ url_for('story.select') }}">Stories</a>
       <a href="{{ url_for('colouring.gallery') }}">Colouring</a>
       <a href="{{ url_for('story.dashboard') }}">Dashboard</a>
       {% if current_user.role in ('contributor', 'admin') %}
-      <a href="{{ url_for('contribute.upload') }}">Contribute</a>
+      <a href="{{ url_for('contribute.dashboard') }}">Contribute</a>
       {% endif %}
       {% if current_user.role == 'admin' %}
       <a href="{{ url_for('admin.panel') }}">Admin</a>
       {% endif %}
+      <a class="nav-profile" href="{{ url_for('auth.profile') }}">
+        {% if current_user.avatar %}
+        <img class="nav-avatar" src="{{ url_for('static', filename=current_user.avatar) }}" alt="">
+        {% endif %}
+        Profile
+      </a>
       <a href="{{ url_for('auth.logout') }}">Log out</a>
       {% else %}
       <a href="{{ url_for('auth.login') }}">Log in</a>
@@ -51,7 +57,7 @@
   <footer>
     <div class="footer-inner">
       <p><strong>MotherTalk</strong> — stories that keep our languages alive.</p>
-      <p class="footer-credit">Built by Andrew Shedrack Anderson &amp; Anita Mwaura Njuguini. Story phrases are demos and will be reviewed by native speakers.</p>
+      <p class="footer-credit">Story phrases are being reviewed by native speakers.</p>
       <p class="footer-rights">&copy; 2026 MotherTalk. All rights reserved.</p>
     </div>
   </footer>
@@ -60,6 +66,17 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(function(){});
     }
+    // Show / hide password: the small button inside a password field
+    // flips it between hidden dots and plain text.
+    document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = btn.parentElement.querySelector('input');
+        if (!input) { return; }
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+      });
+    });
   </script>
   {% block scripts %}{% endblock %}
 </body>

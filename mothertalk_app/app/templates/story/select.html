@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 <h2 class="section-title">Choose a story</h2>
-<p class="section-sub">Stories from Kenya, Uganda and Tanzania. Finish the quizzes to earn XP.</p>
+<p class="section-sub">Stories in Swahili and Kikuyu. Finish the quizzes to earn XP.</p>
+<p class="note">{{ story_count }} {{ "story" if story_count == 1 else "stories" }} available now.</p>
 {% if languages|length > 1 %}
 <div class="langchips" id="chips">
   <button class="active" data-lang="all">All</button>
@@ -18,7 +19,7 @@
       {% if s.description %}<p class="desc">{{ s.description }}</p>{% endif %}
       {% set got, total = progress[s.id] %}
       <div class="bar"><div style="width:{{ (100*got/total)|round(0) if total else 0 }}%"></div></div>
-      <small>{{ got }}/{{ total }} quiz points</small>
+      <small class="quiz-points">{{ got }}/{{ total }} quiz points &middot; up to {{ total * 10 }} XP</small>
     </div>
   </a>
 {% else %}

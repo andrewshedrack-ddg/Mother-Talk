@@ -1,7 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
-<h2 class="section-title">My progress</h2>
-<p class="section-sub">Your Duolingo-style learning stats, earned from real quiz answers.</p>
+{# The dashboard greets the learner by their nickname (username),
+   the name they chose to be called by, with their display picture
+   beside it. The level title (Mgeni, Mwanafunzi, ...) is their rank
+   in the language, and it climbs as they earn XP. #}
+<div class="dash-head">
+  {% if current_user.avatar %}
+  <img class="dash-avatar" src="{{ url_for('static', filename=current_user.avatar) }}" alt="Your display picture">
+  {% else %}
+  <span class="dash-avatar dash-avatar-initials">{{ current_user.username[0]|upper }}</span>
+  {% endif %}
+  <div>
+    <h2 class="section-title" style="margin:0; text-align:left">Karibu, {{ current_user.username }}!</h2>
+    <p class="section-sub" style="text-align:left; margin:.2rem 0 0">You are a <strong>{{ game.level }}</strong>. Keep playing to climb to the next level.</p>
+  </div>
+</div>
 
 <div class="game-panel">
   <div class="game-main">
@@ -24,6 +37,7 @@
 <div class="stat-grid">
   <div class="stat"><div class="num">{{ total_points }}</div><div class="lbl">quiz points earned</div></div>
   <div class="stat"><div class="num">{{ stories_started }}</div><div class="lbl">stories started</div></div>
+  <div class="stat"><div class="num">{{ story_count }}</div><div class="lbl">stories available</div></div>
   <div class="stat"><div class="num">{{ game.streak }}</div><div class="lbl">day streak</div></div>
   <div class="stat"><div class="num">{% if total_possible %}{{ (100*total_points/total_possible)|round(0) }}%{% else %}0%{% endif %}</div><div class="lbl">overall score</div></div>
 </div>

@@ -1,15 +1,53 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="hero">
-  <img src="{{ url_for('static', filename='img/logo.png') }}" alt="MotherTalk logo">
-  <h1>Join MotherTalk</h1>
-  <p>One account, many stories, many languages.</p>
-</div>
-<form method="post" class="auth">
+<h2 class="section-title">Join MotherTalk</h2>
+<p class="section-sub">One account, many stories, many languages.</p>
+<p class="gate-login">Have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+<form method="post" class="auth auth-single">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <label>Username <input name="username" required autocomplete="username"></label>
-  <label>Password <input type="password" name="password" required autocomplete="new-password"></label>
+  <label>First name <input name="first_name" required autocomplete="given-name" placeholder="e.g. Andrew"></label>
+  <label>Second name <input name="last_name" required autocomplete="family-name" placeholder="e.g. Anderson"></label>
+  <label>Username / Nickname <input name="username" required autocomplete="nickname" placeholder="e.g. Mgeni" minlength="3" maxlength="20"></label>
+  <label>Email <input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label>
+  <label>Password
+    <span class="pw-wrap">
+      <input type="password" name="password" required autocomplete="new-password" placeholder="At least 10 characters, letters and numbers">
+      <button type="button" class="pw-toggle">Show</button>
+    </span>
+  </label>
+  {# The password rule, shown live: each line turns green with a
+     tick as soon as that part of the rule is met. #}
+  <ul class="pw-rules" id="pw-rules">
+    <li data-rule="length">At least 10 characters</li>
+    <li data-rule="letters">Has letters (a-z)</li>
+    <li data-rule="numbers">Has numbers (0-9)</li>
+  </ul>
+  <fieldset style="border:1px solid var(--line); border-radius:10px; padding:.9rem 1rem; margin-top:1rem">
+    <legend style="font-weight:700; color:var(--brown-800); padding:0 .4rem">What do you want to do here?</legend>
+    <label style="margin:.4rem 0"><input type="radio" name="role" value="learner" checked> I want to learn — play stories and learn a language</label>
+    <label style="margin:.4rem 0"><input type="radio" name="role" value="contributor"> I want to contribute — share stories and native-speaker audio</label>
+  </fieldset>
   <button type="submit">Create account</button>
 </form>
-<p style="text-align:center">Have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+<script>
+  // Live password rules: each rule lights up as soon as it is met.
+  (function () {
+    var pw = document.querySelector('input[name="password"]');
+    var rules = document.querySelectorAll('#pw-rules li');
+    if (!pw || !rules.length) { return; }
+    function check() {
+      var v = pw.value;
+      var met = {
+        length: v.length >= 10,
+        letters: /[A-Za-z]/.test(v),
+        numbers: /[0-9]/.test(v)
+      };
+      rules.forEach(function (li) {
+        li.classList.toggle('ok', !!met[li.getAttribute('data-rule')]);
+      });
+    }
+    pw.addEventListener('input', check);
+    check();
+  })();
+</script>
 {% endblock %}

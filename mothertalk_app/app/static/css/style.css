@@ -113,6 +113,12 @@ main {
   padding: var(--space-xl) clamp(1.1rem, 4vw, 2rem) var(--space-xl);
 }
 
+/* Sticky footer: the page always fills the screen, so the
+   footer sits at the bottom and no pale gap shows under it. */
+html { background: var(--cream); }
+body { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1 0 auto; width: 100%; }
+
 .flash { list-style: none; margin: 0 0 var(--space-lg); padding: 0; }
 .flash li {
   background: #fdf6e3; border: 1px solid var(--gold-soft); color: var(--brown-800);
@@ -208,8 +214,8 @@ form button[type="submit"] { margin-top: 1.3rem; }
 }
 
 /* ---------- Sections ---------- */
-.section-title { text-align: center; margin-top: var(--space-xl); }
-.section-sub { text-align: center; color: var(--ink-soft); max-width: 58ch; margin: -.2rem auto 1.8rem; }
+.section-title { text-align: center; margin-top: 1.6rem; }
+.section-sub { text-align: center; color: var(--ink-soft); max-width: 58ch; margin: -.2rem auto 1rem; }
 .note { color: var(--ink-soft); font-size: .95rem; text-align: center; max-width: 70ch; margin: 1.2rem auto 0; }
 
 /* ---------- Steps / feature cards ---------- */
@@ -329,15 +335,49 @@ form button[type="submit"] { margin-top: 1.3rem; }
 .stat .lbl { color: var(--ink-soft); font-size: .9rem; }
 
 /* ---------- Leaderboard ---------- */
-.board-list { display: flex; flex-direction: column; gap: .8rem; max-width: 640px; margin: 0 auto; }
+.board-list { display: flex; flex-direction: column; gap: .45rem; max-width: 640px; margin: 0 auto; }
 .board-card {
-  display: flex; align-items: center; gap: 1rem;
+  display: flex; align-items: center; gap: .7rem;
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 1rem 1.3rem; box-shadow: var(--shadow-sm);
+  padding: .5rem .9rem; box-shadow: var(--shadow-sm);
 }
-.board-card .rank { font-family: Georgia, serif; font-size: 1.3rem; font-weight: 700; color: var(--caramel); min-width: 2ch; text-align: center; }
-.board-card .who { flex: 1; font-weight: 700; color: var(--brown-800); }
-.board-card .pts { font-family: Georgia, serif; font-weight: 700; color: var(--coffee); }
+.board-card .rank { font-family: Georgia, serif; font-size: 1.05rem; font-weight: 700; color: var(--caramel); min-width: 3ch; text-align: center; }
+.board-card .who { flex: 1; font-weight: 700; color: var(--brown-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board-card .who small { font-weight: 400; color: var(--ink-soft); font-size: .82rem; margin-left: .35rem; }
+.board-card .pts { font-family: Georgia, serif; font-weight: 700; color: var(--coffee); white-space: nowrap; }
+.board-card.is-you { background: var(--sand-soft); border: 2px solid var(--caramel); }
+.you-tag {
+  font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--caramel); color: var(--brown-950);
+  border-radius: 999px; padding: .15rem .55rem; margin-left: .35rem; vertical-align: middle;
+}
+.standing {
+  max-width: 640px; margin: 0 auto .9rem; text-align: center;
+  background: var(--sand-soft); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: .55rem 1rem; color: var(--brown-800); font-size: .95rem;
+}
+
+/* Streak badge on the leaderboard: a small pill with the flame and the
+   number of days, so the streak is easy to see and compare at a glance. */
+.streak-pill {
+  flex: none; font-size: .82rem; font-weight: 700; color: var(--brown-800);
+  background: var(--sand-soft); border: 1px solid var(--gold-soft);
+  border-radius: 999px; padding: .2rem .6rem; white-space: nowrap;
+}
+.streak-pill.is-zero { color: var(--ink-soft); background: transparent; border-color: var(--line); }
+
+/* ---------- Admin panel: pending-story cards ---------- */
+.pending-card {
+  display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.1rem 1.3rem; margin-bottom: 1rem; background: var(--cream);
+}
+.pending-info { flex: 1 1 280px; }
+.pending-info strong { font-family: Georgia, serif; font-size: 1.15rem; color: var(--brown-800); display: block; }
+.pending-info span { color: var(--ink-soft); font-size: .9rem; }
+.pending-info p { margin: .4rem 0; }
+.pending-info small { color: var(--ink-soft); font-size: .85rem; }
+.pending-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
 
 /* ---------- Panels, tables (admin / contribute) ---------- */
 .panel-section {
@@ -395,3 +435,193 @@ footer { background: var(--brown-900); color: #e8dcc6; }
 #paint-canvas { width: 100%; border-radius: var(--radius); border: 2px solid var(--line); background: #fff; touch-action: none; cursor: crosshair; display: block; box-shadow: var(--shadow-sm); }
 .tip { text-align: center; color: var(--ink-soft); font-size: .9rem; margin: .8rem 0; }
 .studio-actions { display: flex; gap: .8rem; margin-top: .4rem; flex-wrap: wrap; }
+
+/* ---------- Auth gate (front door: sign up / log in side by side) ---------- */
+.gate-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem;
+  align-items: start; margin-top: var(--space-lg);
+}
+@media (max-width: 760px) {
+  .gate-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- Admin panel shell (sidebar + content) ---------- */
+.admin-shell { display: flex; gap: 1.6rem; align-items: flex-start; }
+.admin-side {
+  flex: 0 0 210px; position: sticky; top: 84px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.2rem 1.1rem; box-shadow: var(--shadow-sm);
+}
+.admin-side h2 { font-size: 1.05rem; margin-bottom: .7rem; }
+.admin-side nav { display: flex; flex-direction: column; gap: .15rem; }
+.admin-side nav a {
+  display: block; text-decoration: none; color: var(--brown-800); font-weight: 600;
+  font-size: .95rem; padding: .55rem .75rem; border-radius: var(--radius-sm);
+}
+.admin-side nav a:hover { background: var(--sand-soft); }
+.admin-side nav a.active { background: var(--caramel); color: var(--brown-950); }
+.admin-main { flex: 1 1 auto; min-width: 0; }
+.admin-main .panel-section, .admin-main #overview { scroll-margin-top: 90px; }
+
+/* Wide tables scroll sideways inside their card instead of pushing
+   the page wider than the screen (Users, Stories, Activity, Database,
+   and the dashboard tables). */
+.table-scroll { overflow-x: auto; }
+.table-scroll table.report { margin: .4rem 0 .6rem; }
+
+/* ---------- Status pill (contributor dashboard) ---------- */
+.status-pill {
+  display: inline-block; font-size: .8rem; font-weight: 700;
+  border-radius: 999px; padding: .15rem .65rem; border: 1px solid var(--line);
+  background: var(--sand-soft); color: var(--coffee); white-space: nowrap;
+}
+.status-pill.status-approved { background: #e3f0e6; color: #2e7d4f; border-color: #bcd9c8; }
+
+@media (max-width: 760px) {
+  .admin-shell { flex-direction: column; }
+  .admin-side { position: static; flex: none; width: 100%; padding: .9rem; }
+  .admin-side h2 { margin-bottom: .5rem; }
+  .admin-side nav { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
+  .admin-side nav a { padding: .45rem .6rem; font-size: .88rem; }
+  /* The top bar holds many links once logged in; let them wrap neatly
+     instead of squeezing the brand off the screen. */
+  .topbar { flex-wrap: wrap; gap: .4rem; }
+  .topbar nav { flex-wrap: wrap; gap: .15rem .6rem; }
+  .topbar nav a { padding: .3rem .4rem; }
+}
+
+/* ---------- Lively front door (landing + auth pages) ---------- */
+/* The front door should feel warm and alive, not flat. These styles
+   add a soft glow behind the panels, a gentle rise-in when the page
+   loads, panels that lift a little on hover, and buttons that feel
+   like buttons. The Cream & Clay colours stay the same. */
+
+body {
+  background:
+    radial-gradient(900px 420px at 50% -80px, rgba(176, 125, 79, .16), transparent 70%),
+    radial-gradient(rgba(111, 78, 55, .055) 1.2px, transparent 1.3px) 0 0 / 22px 22px,
+    var(--cream);
+}
+
+.gate-head { text-align: center; margin: .4rem 0 0; }
+.gate-head h1 { margin-bottom: .2rem; }
+.gate-head p { color: var(--ink-soft); margin: 0; font-size: 1.05rem; }
+.gate-head .kente { width: 120px; height: 6px; border-radius: 999px; margin: 1rem auto 0; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.gate-grid, .auth { animation: rise .45s ease both; }
+.gate-grid .panel-section {
+  border-top: 6px solid var(--caramel);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.gate-grid .panel-section:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.gate-grid .panel-section h2 { margin-bottom: .3rem; }
+.gate-grid .panel-section p { color: var(--ink-soft); }
+
+/* Buttons: warm caramel gradient, lift on hover, press on click. */
+button, .btn, .cta {
+  background: linear-gradient(135deg, var(--caramel), #9c6a3e);
+  border-color: #9c6a3e;
+}
+button:hover, .btn:hover, .cta:hover {
+  background: linear-gradient(135deg, #c08a58, #a97442);
+  border-color: #a97442;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(111, 78, 55, .28);
+}
+button:active, .btn:active, .cta:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Inputs: warmer focus glow, smooth transition. */
+form input[type="text"], form input[type="password"], form input[type="email"],
+form input[type="file"], form select, form textarea {
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+form input:focus, form select:focus, form textarea:focus {
+  outline: none;
+  border-color: var(--caramel);
+  box-shadow: 0 0 0 4px rgba(176, 125, 79, .28);
+}
+
+/* Password rules: a live checklist under the password field.
+   Each rule lights up green with a tick as soon as it is met. */
+.pw-rules {
+  list-style: none; margin: .5rem 0 0; padding: 0;
+  font-size: .9rem; color: var(--ink-soft);
+}
+.pw-rules li { margin: .15rem 0; }
+.pw-rules li::before {
+  content: "\25CB"; display: inline-block; width: 1.3em;
+  color: var(--caramel); font-weight: 700;
+}
+.pw-rules li.ok { color: #2e7d4f; font-weight: 600; }
+.pw-rules li.ok::before { content: "\2713"; color: #2e7d4f; }
+
+/* --- Leaderboard, profile and display pictures (24 Nov) --- */
+
+/* Single sign-up form on the front door: one centred column. */
+.auth-single { max-width: 520px; margin: 0 auto; }
+.gate-login { text-align: center; margin: .2rem 0 1rem; color: var(--ink-soft); }
+.gate-login a { font-weight: 700; }
+
+/* Front door actions: the two doors, Join free and Log in, centred. */
+.gate-actions { text-align: center; margin: 1.6rem 0 0; }
+.gate-actions .cta { margin: .3rem .4rem; }
+
+/* Profile link in the top bar, with a small round picture. */
+.nav-profile { display: inline-flex; align-items: center; gap: .4rem; }
+.nav-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--caramel); }
+
+/* Dashboard greeting: picture + "Karibu, nickname!" */
+.dash-head { display: flex; align-items: center; gap: 1rem; margin: 1.2rem 0 1rem; }
+.dash-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid var(--caramel); flex: none; }
+.dash-avatar-initials { display: inline-flex; align-items: center; justify-content: center; background: var(--caramel); color: var(--brown-950); font-weight: 700; font-size: 1.6rem; }
+
+/* Leaderboard: a round picture beside each name. */
+.board-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid var(--caramel); flex: none; }
+.board-avatar-initials { display: inline-flex; align-items: center; justify-content: center; background: var(--sand-soft); color: var(--brown-800); font-weight: 700; font-size: .85rem; }
+.board-card { align-items: center; }
+
+/* Story cards: the quiz points line, with the XP up for grabs. */
+.quiz-points { font-weight: 700; color: var(--brown-800); }
+
+/* Story cards lift a little on hover, like the panels on the front door. */
+.card { transition: transform .18s ease, box-shadow .18s ease; }
+.card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+/* Profile page: picture + who you are. */
+.profile-head { display: flex; align-items: center; gap: .9rem; margin: .6rem 0 1rem; flex-wrap: wrap; }
+.profile-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 3px solid var(--caramel); flex: none; }
+.profile-avatar-initials { display: inline-flex; align-items: center; justify-content: center; background: var(--caramel); color: var(--brown-950); font-weight: 700; font-size: 1.5rem; }
+.profile-who h3 { margin: 0 0 .3rem; font-family: Georgia, serif; font-size: 1.4rem; color: var(--brown-800); }
+.profile-who p { margin: .15rem 0; color: var(--ink-soft); }
+.contrib-code { background: #fdf6e3; border: 1px solid var(--gold-soft); border-left: 5px solid var(--caramel); padding: .6rem .9rem; border-radius: 8px; color: var(--brown-800); }
+
+/* Avatar picker: one compact row of small cartoon choices, the chosen
+   one ringed. Three across on a phone, six across on a wider screen. */
+.avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; margin: .6rem 0; }
+@media (max-width: 560px) { .avatar-grid { grid-template-columns: repeat(3, 1fr); } }
+.avatar-choice { display: flex; flex-direction: column; align-items: center; gap: .3rem; cursor: pointer; padding: .5rem .3rem; border: 2px solid var(--line); border-radius: 12px; text-align: center; font-size: .75rem; font-weight: 600; color: var(--brown-800); transition: border-color .15s ease, transform .15s ease; }
+.avatar-choice:hover { transform: translateY(-2px); border-color: var(--caramel); }
+.avatar-choice.selected { border-color: var(--caramel); box-shadow: 0 0 0 3px rgba(176, 125, 79, .3); background: #fdf6e3; }
+.avatar-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.avatar-choice img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--caramel); }
+.avatar-grid .btn { grid-column: 1 / -1; justify-self: start; }
+
+/* Show / hide password: the small button inside a password field. */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { width: 100%; padding-right: 4.2rem; }
+.pw-toggle {
+  position: absolute; right: .45rem; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--caramel);
+  font-weight: 700; font-size: .85rem; cursor: pointer; padding: .2rem .4rem;
+}
+.pw-toggle:hover { color: var(--brown-800); }

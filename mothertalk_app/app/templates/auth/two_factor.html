@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Two-factor login</h1>
+
+{% if enabled %}
+<div class="panel-section">
+  <h2>Two-factor login is on</h2>
+  <h3>Turn it off</h3>
+  <form method="post" class="auth" style="margin:0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="disable">
+    <label>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+    <label>Or your password
+      <span class="pw-wrap">
+        <input type="password" name="password" autocomplete="current-password">
+        <button type="button" class="pw-toggle">Show</button>
+      </span>
+    </label>
+    <button type="submit" class="secondary">Turn off two-factor login</button>
+  </form>
+</div>
+{% else %}
+<div class="panel-section">
+  <h2>Turn it on</h2>
+  <p><strong>Step 1.</strong> Open your authenticator app and scan this code, or type the secret in by hand.</p>
+  {% if qr_data_url %}
+  <p><img src="{{ qr_data_url }}" alt="QR code for your authenticator app" style="max-width:220px; background:#fff; padding:.6rem; border:1px solid var(--line); border-radius:12px"></p>
+  {% endif %}
+  <p>Secret: <code>{{ secret }}</code></p>
+  <p><small>Link: <code>{{ otpauth_url }}</code></small></p>
+  <p><strong>Step 2.</strong> Enter the 6-digit code your app shows now. Two-factor login only switches on once that code checks out.</p>
+  <form method="post" class="auth" style="margin:0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="enable">
+    <label>6-digit code <input name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+    <button type="submit">Turn on two-factor login</button>
+  </form>
+</div>
+{% endif %}
+{% if not pending_setup %}
+<p><a class="btn secondary" href="{{ url_for('admin.panel') }}">Back to admin panel</a></p>
+{% endif %}
+{% endblock %}

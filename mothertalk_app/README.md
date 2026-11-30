@@ -4,7 +4,7 @@
 
 MotherTalk is a story-driven web app that teaches indigenous African languages the way children actually learn them: by living inside stories. Learners step into illustrated tales from Kenya, Uganda and Tanzania, hear real phrases, make choices that branch the plot, answer quizzes, earn XP, protect daily streaks and climb a leaderboard, the proven Duolingo loop, rebuilt around African storytelling.
 
-Live demo (static build): https://andrewshedrack-ddg.github.io/Mother-Talk/
+Live site (static build): https://andrewshedrack-ddg.github.io/Mother-Talk/
 This repository folder is the full-stack Flask application: backend, database, API and pages.
 
 ---
@@ -26,7 +26,7 @@ Interactive visual-novel stories in Kikuyu, Kamba, Swahili, Dholuo and Luganda, 
 - **Languages API** — `/api/languages`, `/api/stories`, `/api/leaderboard`, `/api/me`. The pages and any future mobile app read the same endpoints; nothing about a language is typed twice.
 - **Duolingo-style motivation** — XP (1 quiz point = 10 XP), six levels from *Mgeni* (guest) to *Mzee* (elder), a 30 XP daily goal, day streaks, and a public leaderboard.
 - **Colouring Studio** — 30 African line-art artworks to paint (fill + brush), saved per learner; finishing one earns +15 XP, once per artwork.
-- **Roles and safety** — learners, contributors and admins; passwords hashed with Werkzeug (min 8 chars); every protected page checks its role; only admin-approved stories reach learners; CSRF tokens on every form; login and API routes are rate-limited; no demo accounts ship with a fresh install and the app refuses to start without a real SECRET_KEY.
+- **Roles and safety** — learners, contributors and admins; passwords hashed with Werkzeug (min 8 chars); every protected page checks its role; only admin-approved stories reach learners; CSRF tokens on every form; login and API routes are rate-limited; no sample accounts ship with a fresh install and the app refuses to start without a real SECRET_KEY.
 - **PWA** — installable, with a service worker that caches stories and audio for offline play.
 - **Content ready to grow** — 6 stories, 5 languages, 3 countries, native-speaker MP3s for the flagship Kikuyu story.
 
@@ -42,7 +42,7 @@ MOTHERTALK_ALLOW_DEV_SECRET=1 python run.py   # local dev only
 
 Open http://127.0.0.1:5000 — the database is created and seeded automatically on first run.
 
-No demo accounts are seeded (the old published-password accounts were
+No sample accounts are seeded (the old published-password accounts were
 a security hole). Create the first admin with:
 
 ```bash
@@ -62,7 +62,7 @@ PythonAnywhere setup.
 | `GET /api/languages/<code>` | One language and its stories |
 | `GET /api/stories` | The story catalogue (metadata) |
 | `GET /api/stories/<id>` | One full story script (scenes, choices, quizzes) |
-| `GET /api/leaderboard` | Top 10 learners by XP |
+| `GET /api/leaderboard` | Every learner, ranked by XP |
 | `GET /api/me` | Signed-in learner's XP, level, streak and daily goal |
 | `GET /api/story/<id>/scene/<scene>` | One scene for the story player |
 | `POST /api/choice` | Record a story choice into PROGRESS |
@@ -104,11 +104,11 @@ mothertalk_app/
 ## Roadmap
 
 - **Now** — MVP: 6 stories, 5 languages, audio, quizzes, gamification, Colouring Studio, API, PWA, rate limiting and hardened security.
-- **Next** — native-speaker recordings for every scene, 20+ stories, review of all demo phrases by native speakers, pilot with mother-tongue classes in schools.
+- **Next** — native-speaker recordings for every scene, 20+ stories, review of all story phrases by native speakers, pilot with mother-tongue classes in schools.
 - **Later** — community submissions from elders, offline language packs, mobile app reading the same API, more regions and languages.
 
 ## Team
 
 Built by **Andrew Shedrack Anderson** and **Anita Mwaura Njuguini** — DBIT, Strathmore University. Information Systems project, September to December 2026.
 
-*Story phrases in the current build are demos and will be reviewed by native speakers before any public launch.*
+*Story phrases in the current build are being reviewed by native speakers before any public launch.*

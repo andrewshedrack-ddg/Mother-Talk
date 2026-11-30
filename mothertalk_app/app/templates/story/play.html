@@ -12,8 +12,9 @@
     <p class="translation" id="translation"></p>
     <button id="say" hidden>&#128266; Play pronunciation</button>
     <audio id="clip" preload="auto"></audio>
-    <button id="tts" class="secondary" hidden>&#128266; Listen (voice)</button>
-    <button id="practise" class="secondary" hidden>&#127908; Practise saying it</button>
+    <p class="note" id="audio-note" hidden>Native-speaker audio for this scene is coming soon.</p>
+    <button id="speak" class="secondary" hidden>&#127908; Practise speaking</button>
+    <p class="note" id="speak-result" hidden></p>
     <p class="culture" id="culture" hidden></p>
   </div>
   <div id="reply"></div>
@@ -27,6 +28,7 @@
 <script>
 const STORY = {{ story.id | tojson }};
 const START = {{ story.start | tojson }};
+const LANG = {{ story.language | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/play.js') }}"></script>
 {% endblock %}

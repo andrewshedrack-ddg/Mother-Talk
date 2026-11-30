@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Two-factor check</h2>
+<p class="section-sub">Hi {{ username }}. Your name and secret code checked out. Enter the 6-digit code from your authenticator app to finish logging in.</p>
+<form method="post" class="auth">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>6-digit code <input name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+  <button type="submit">Verify and log in</button>
+</form>
+{% endblock %}

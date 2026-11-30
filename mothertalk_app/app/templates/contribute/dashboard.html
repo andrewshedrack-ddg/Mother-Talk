@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+{% if current_user.role == 'admin' %}
+<h1>All contributions</h1>
+<p class="section-sub" style="text-align:left; margin-left:0">Every story and audio clip on the site, and where each one is in review.</p>
+{% else %}
+<h1>My contributions</h1>
+<p class="section-sub" style="text-align:left; margin-left:0">Your stories and audio clips, and where each one is in review.</p>
+{% endif %}
+
+{% if current_user.role == 'contributor' and current_user.contributor_code %}
+<p class="contrib-code">Your contributor code: <strong>{{ current_user.contributor_code }}</strong>. This is your identity as a contributor.</p>
+{% endif %}
+
+<div class="panel-section">
+  <h2>What to do</h2>
+  <div class="steps">
+    <div class="step"><span class="step-n">1</span><h3>Submit a story</h3><p>Upload your story as a JSON script: title, language, scenes and quizzes.</p></div>
+    <div class="step"><span class="step-n">2</span><h3>Add your voice</h3><p>Record each scene in your own voice and attach the MP3 clips.</p></div>
+    <div class="step"><span class="step-n">3</span><h3>An admin approves it</h3><p>Once approved, learners play your story and hear your voice.</p></div>
+  </div>
+</div>
+
+<p><a class="btn" href="{{ url_for('contribute.upload') }}">Submit a new story</a></p>
+
+<div class="stat-grid">
+  <div class="stat"><div class="num">{{ total }}</div><div class="lbl">stories</div></div>
+  <div class="stat"><div class="num">{{ pending_count }}</div><div class="lbl">awaiting approval</div></div>
+  <div class="stat"><div class="num">{{ approved_count }}</div><div class="lbl">approved</div></div>
+  <div class="stat"><div class="num">{{ audio_count }}</div><div class="lbl">audio clips</div></div>
+</div>
+
+<div class="panel-section">
+  {% if current_user.role == 'admin' %}
+  <h2>All stories</h2>
+  {% else %}
+  <h2>My stories</h2>
+  {% endif %}
+  <table class="report">
+    <tr><th>Title</th><th>Language</th><th>Level</th><th>Status</th><th>Submitted</th><th>Audio clips</th></tr>
+    {% for s in stories %}
+    <tr>
+      <td>{{ s.title }}</td>
+      <td>{{ s.language }}</td>
+      <td>{{ s.level }}</td>
+      <td><span class="status-pill status-{{ s.status }}">{{ s.status|capitalize }}</span></td>
+      <td>{{ s.created.strftime("%d %b %Y") if s.created else "date unknown" }}</td>
+      <td>{{ audio_counts.get(s.id, 0) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">Nothing uploaded yet. Submit your first story above.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="panel-section">
+  {% if current_user.role == 'admin' %}
+  <h2>All audio recordings</h2>
+  {% else %}
+  <h2>My audio recordings</h2>
+  {% endif %}
+  <table class="report">
+    <tr><th>File</th><th>Story</th><th>Scene</th><th>Size</th></tr>
+    {% for rec in recordings %}
+    <tr>
+      <td>{{ rec.file_name }}</td>
+      <td>{{ story_titles.get(rec.story_id, rec.story_id) }}</td>
+      <td>{{ rec.scene_reference or "&mdash;" }}</td>
+      <td>{{ rec.file_size_kb }} KB</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No audio clips yet.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

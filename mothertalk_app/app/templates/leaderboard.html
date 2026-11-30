@@ -1,21 +1,48 @@
 {% extends "base.html" %}
 {% block content %}
 <h2 class="section-title">Leaderboard</h2>
-<p class="section-sub">Top learners by XP. Earn yours by finishing story quizzes.</p>
-<div class="board-card">
-  {% if rows %}
-  <ol class="board-list">
-    {% for row in rows %}
-    <li>
-      <span class="rank">{{ loop.index }}</span>
-      <span class="who"><strong>{{ row.username }}</strong><small>{{ row.level }} &middot; {{ row.streak }} day streak</small></span>
-      <span class="pts">{{ row.xp }} XP</span>
-    </li>
-    {% endfor %}
-  </ol>
+<p class="section-sub">Every learner, ranked by XP. One quiz point is 10 XP, one finished artwork is 15 XP.</p>
+
+{% if my_row %}
+<p class="standing">You are <strong>{{ my_row.rank_label }}</strong> of {{ total_learners }} learner{{ "s" if total_learners != 1 else "" }} &mdash; {{ my_row.xp }} XP, {{ my_row.level }}, {{ my_row.streak }} day streak, {{ my_row.stories_completed }} {{ "story" if my_row.stories_completed == 1 else "stories" }} completed.</p>
+{% elif total_learners %}
+<p class="note">{{ total_learners }} learner{{ "s" if total_learners != 1 else "" }} on the board. <a href="{{ url_for('auth.login') }}">Log in</a> to see where you stand.</p>
+{% endif %}
+
+<div class="board-list">
+  {% for row in rows %}
+  <div class="board-card{% if my_row and row.username == my_row.username %} is-you{% endif %}">
+    <span class="rank">{{ row.rank_label }}</span>
+    {% if row.avatar %}
+    <img class="board-avatar" src="{{ url_for('static', filename=row.avatar) }}" alt="">
+    {% else %}
+    <span class="board-avatar board-avatar-initials">{{ row.name[0]|upper }}</span>
+    {% endif %}
+    <span class="who"><strong>{{ row.name }}</strong>{% if my_row and row.username == my_row.username %} <span class="you-tag">You</span>{% endif %}<small>{{ row.level }}</small></span>
+    <span class="streak-pill{% if row.streak == 0 %} is-zero{% endif %}" title="{{ row.streak }} day streak">&#128293; {{ row.streak }}</span>
+    <span class="pts">{{ row.xp }} XP</span>
+  </div>
   {% else %}
-  <p class="note" style="text-align:center">No scores yet. Be the first name on this board.</p>
-  {% endif %}
+  <p class="note" style="text-align:center">No learners on the board yet. Be the first name here.</p>
+  {% endfor %}
 </div>
-<p class="note">The board is also open as data at <code>/api/leaderboard</code>.</p>
+
+{% if my_row and my_row.rank > 10 %}
+<p class="note" style="margin-top:.9rem">Your place on the board</p>
+<div class="board-list">
+  <div class="board-card is-you">
+    <span class="rank">{{ my_row.rank_label }}</span>
+    {% if my_row.avatar %}
+    <img class="board-avatar" src="{{ url_for('static', filename=my_row.avatar) }}" alt="">
+    {% else %}
+    <span class="board-avatar board-avatar-initials">{{ my_row.name[0]|upper }}</span>
+    {% endif %}
+    <span class="who"><strong>{{ my_row.name }}</strong> <span class="you-tag">You</span><small>{{ my_row.level }}</small></span>
+    <span class="streak-pill{% if my_row.streak == 0 %} is-zero{% endif %}" title="{{ my_row.streak }} day streak">&#128293; {{ my_row.streak }}</span>
+    <span class="pts">{{ my_row.xp }} XP</span>
+  </div>
+</div>
+{% endif %}
+
+<p class="note">Ranked by XP, then by longer streak, then by name. The board is also open as data at <code>/api/leaderboard</code>.</p>
 {% endblock %}

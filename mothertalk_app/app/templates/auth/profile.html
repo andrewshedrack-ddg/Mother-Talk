@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">My profile</h2>
+<p class="section-sub">Your display picture and the name you are called by.</p>
+
+<div class="profile-head">
+  {% if current_user.avatar %}
+  <img class="profile-avatar" src="{{ url_for('static', filename=current_user.avatar) }}" alt="Your display picture">
+  {% else %}
+  <span class="profile-avatar profile-avatar-initials">{{ current_user.username[0]|upper }}</span>
+  {% endif %}
+  <div class="profile-who">
+    <h3>{{ current_user.username }}</h3>
+    <p>{{ current_user.full_name }} &middot; {{ current_user.role|capitalize }}</p>
+    <p>{{ current_user.email }}
+      {% if current_user.email_verified %}
+      &middot; Email confirmed
+      {% else %}
+      &middot; Email not confirmed yet. <a href="{{ url_for('auth.resend_confirmation') }}">Resend the confirmation email</a>
+      {% endif %}
+    </p>
+    {% if game %}
+    <p>{{ game.xp }} XP &middot; Level: {{ game.level }} &middot; {{ game.streak }} day streak</p>
+    {% endif %}
+    {% if current_user.role == 'contributor' and current_user.contributor_code %}
+    <p class="contrib-code">Your contributor code: <strong>{{ current_user.contributor_code }}</strong></p>
+    {% endif %}
+  </div>
+</div>
+
+<h3 class="section-title" style="font-size:1.05rem; margin-top:1rem">Choose a display picture</h3>
+<p class="note" style="margin-top:.2rem">Pick one of these cartoons, or upload your own picture below.</p>
+<form method="post" class="avatar-grid">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for path, label in avatars %}
+  <label class="avatar-choice{% if current_user.avatar == path %} selected{% endif %}">
+    <input type="radio" name="avatar" value="{{ path }}" {% if current_user.avatar == path %}checked{% endif %}>
+    <img src="{{ url_for('static', filename=path) }}" alt="{{ label }}">
+    <span>{{ label }}</span>
+  </label>
+  {% endfor %}
+  <button type="submit" class="btn">Use this picture</button>
+</form>
+
+<h3 class="section-title" style="font-size:1.05rem; margin-top:1rem">Or upload your own picture</h3>
+<form method="post" enctype="multipart/form-data" class="auth" style="margin-top:.5rem">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Your picture (PNG, JPG or WebP, under 2 MB)
+    <input type="file" name="photo" accept="image/png, image/jpeg, image/webp" required>
+  </label>
+  <button type="submit">Upload my picture</button>
+</form>
+
+<h3 class="section-title" style="font-size:1.05rem; margin-top:1rem">Change my username</h3>
+<p class="note" style="margin-top:.2rem">Your username is your nickname, the name you are called by on the dashboard and the leaderboard. It must be 3 to 20 characters, letters, numbers and underscore only, and it must be free.</p>
+<form method="post" class="auth" style="margin-top:.5rem">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username <input name="username" value="{{ current_user.username }}" required minlength="3" maxlength="20"></label>
+  <button type="submit">Change username</button>
+</form>
+{% endblock %}

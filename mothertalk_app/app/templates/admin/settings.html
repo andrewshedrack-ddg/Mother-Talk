@@ -1,0 +1,45 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Settings</h1>
+<p class="section-sub" style="text-align:left; margin-left:0">Two things can be changed here: which languages learners see first, and the daily XP goal. Everything else on this page is information about how the app is running right now.</p>
+
+<div class="panel-section">
+  <h2>Change settings</h2>
+  <form method="post" action="{{ url_for('admin.settings') }}" style="margin:0; max-width:560px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset style="border:1px solid var(--line); border-radius:10px; padding:.9rem 1rem; margin-top:1rem">
+      <legend style="font-weight:700; color:var(--brown-800); padding:0 .4rem">First languages shown to learners</legend>
+      <p style="margin:.2rem 0 .6rem">Tick the languages learners see on the story list. Ticking all of them is the same as showing everything.</p>
+      {% for name in known_languages %}
+      <label style="margin:.35rem 0"><input type="checkbox" name="languages" value="{{ name }}" {% if current_languages is none or name in current_languages %}checked{% endif %}> {{ name }}</label>
+      {% endfor %}
+    </fieldset>
+    <fieldset style="border:1px solid var(--line); border-radius:10px; padding:.9rem 1rem; margin-top:1rem">
+      <legend style="font-weight:700; color:var(--brown-800); padding:0 .4rem">Daily XP goal</legend>
+      <p style="margin:.2rem 0 .6rem">How much XP a learner aims for each day.</p>
+      {% for goal in (10, 20, 30) %}
+      <label style="margin:.35rem 1rem .35rem 0"><input type="radio" name="daily_goal" value="{{ goal }}" {% if current_goal == goal %}checked{% endif %}> {{ goal }} XP</label>
+      {% endfor %}
+    </fieldset>
+    <button type="submit">Save settings</button>
+  </form>
+</div>
+
+<div class="panel-section">
+  <h2>How the app is running</h2>
+  <div class="table-scroll">
+  <table class="report">
+    <tr><th>Setting</th><th>Value</th></tr>
+    <tr><td>Database</td><td>{{ db_text }}</td></tr>
+    <tr><td>Stories folder</td><td>{{ stories_dir }}</td></tr>
+    <tr><td>Audio folder</td><td>{{ audio_dir }}</td></tr>
+    <tr><td>Data folder</td><td>{{ data_dir }}</td></tr>
+    <tr><td>Login session lasts</td><td>{{ session_hours }} hours</td></tr>
+    <tr><td>Stories in the catalogue</td><td>{{ story_count }}</td></tr>
+    <tr><td>Accounts</td><td>{{ user_count }}</td></tr>
+    <tr><td>Stored first languages</td><td>{{ first_languages_setting or "not set — all languages shown" }}</td></tr>
+    <tr><td>Stored daily goal</td><td>{{ daily_goal_setting or "not set — 30 XP" }}</td></tr>
+  </table>
+  </div>
+</div>
+{% endblock %}

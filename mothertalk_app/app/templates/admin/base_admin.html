@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+{# Admin layout: sidebar navigation on the left, the page on the right.
+   Every admin page extends this, so the portal feels like one place. #}
+<div class="admin-shell">
+  <aside class="admin-side">
+    <h2>Admin</h2>
+    <nav>
+      <a href="{{ url_for('admin.panel') }}" class="{% if request.endpoint == 'admin.panel' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('admin.stories') }}" class="{% if request.endpoint == 'admin.stories' %}active{% endif %}">Stories</a>
+      <a href="{{ url_for('admin.users') }}" class="{% if request.endpoint == 'admin.users' %}active{% endif %}">Users</a>
+      <a href="{{ url_for('admin.accounts') }}" class="{% if request.endpoint == 'admin.accounts' %}active{% endif %}">Accounts</a>
+      <a href="{{ url_for('admin.database') }}" class="{% if request.endpoint == 'admin.database' %}active{% endif %}">Database</a>
+      <a href="{{ url_for('admin.activity') }}" class="{% if request.endpoint == 'admin.activity' %}active{% endif %}">Activity</a>
+      <a href="{{ url_for('admin.settings') }}" class="{% if request.endpoint == 'admin.settings' %}active{% endif %}">Settings</a>
+      <a href="{{ url_for('auth.two_factor') }}" class="{% if request.endpoint == 'auth.two_factor' %}active{% endif %}">Two-factor</a>
+      <a href="{{ url_for('auth.logout') }}">Log out</a>
+    </nav>
+  </aside>
+  <div class="admin-main">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -10,7 +10,21 @@ class Config:
     # start when it is missing, unless MOTHERTALK_ALLOW_DEV_SECRET=1 is
     # set for local development. Never commit a real secret.
     SECRET_KEY = os.environ.get("SECRET_KEY")
-    SQLALCHEMY_DATABASE_URI = "sqlite:///" + os.path.join(BASE_DIR, "instance", "mothertalk.db")
+    # DATABASE_URL selects the database. Set it to a PostgreSQL URL in
+    # production (for example on Render); with no DATABASE_URL the app
+    # falls back to the local SQLite file, so a plain local run needs
+    # nothing extra installed. Render hands out postgres:// URLs, which
+    # SQLAlchemy does not accept, so that scheme is rewritten to
+    # postgresql:// here. SQLAlchemy 2.0 uses psycopg (v3) for a plain
+    # postgresql:// URL, which is why psycopg[binary] is the driver in
+    # requirements.txt.
+    _database_url = os.environ.get("DATABASE_URL", "")
+    if _database_url.startswith("postgres://"):
+        _database_url = _database_url.replace("postgres://", "postgresql://", 1)
+    SQLALCHEMY_DATABASE_URI = (
+        _database_url
+        or "sqlite:///" + os.path.join(BASE_DIR, "instance", "mothertalk.db")
+    )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     STORIES_DIR = os.path.join(BASE_DIR, "stories")
     AUDIO_DIR = os.path.join(BASE_DIR, "audio")

@@ -12,7 +12,7 @@ from flask import Blueprint, abort, current_app, jsonify
 from flask_login import current_user, login_required
 
 from app import gamification
-from app.models import QuizResult, Story, User
+from app.models import Story
 from app.story import load_story
 
 bp = Blueprint("api", __name__)
@@ -63,21 +63,13 @@ def story(story_id):
 
 @bp.route("/leaderboard")
 def leaderboard():
-    """Top learners by XP. Usernames and levels only, no private data."""
-    rows = []
-    for user in User.query.filter_by(role="learner").all():
-        xp = gamification.total_xp(user.id)
-        if xp <= 0:
-            continue
-        rows.append({
-            "username": user.username,
-            "xp": xp,
-            "level": gamification.level_for(xp)[0],
-            "stories_played": len({a.story_id for a in
-                                   QuizResult.query.filter_by(user_id=user.id)}),
-        })
-    rows.sort(key=lambda r: r["xp"], reverse=True)
-    return jsonify({"leaderboard": rows[:10]})
+    """Every learner, ranked by XP (then streak, then name).
+
+    Same ranking as the leaderboard page. Usernames and levels only,
+    no private data. Returns all learners, not just the top 10.
+    """
+    rows = gamification.leaderboard_rows()
+    return jsonify({"leaderboard": rows, "total_learners": len(rows)})
 
 
 @bp.route("/me")

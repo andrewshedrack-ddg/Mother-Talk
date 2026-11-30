@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 *.bak-*
 .env
+SECRET_KEY.local.txt
+MAIL.local.txt

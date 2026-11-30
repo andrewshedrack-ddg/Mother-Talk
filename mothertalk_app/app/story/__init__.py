@@ -1,7 +1,6 @@
 """SSAD process 2: story engine. Stories live as JSON files; the catalogue lives in the DB."""
 import json
 import os
-from datetime import date
 from flask import Blueprint, render_template, jsonify, request, current_app, abort, send_file
 from flask_login import login_required, current_user
 from app import db
@@ -39,22 +38,29 @@ def _load_json_data(name):
 
 @bp.route("/")
 def landing():
-    """Public home page: the pitch, the languages, how it works."""
-    languages = _load_json_data("languages.json")["languages"]
-    catalogue = _load_json_data("catalogue.json")
-    countries = sorted({e["country"] for e in catalogue})
-    return render_template("landing.html", languages=languages,
-                           story_count=len(catalogue),
-                           language_count=len(languages),
-                           countries=countries)
+    """Front door. Logged-out visitors get the sign-up / log-in gate.
+    Logged-in users go straight to their own homepage: admins to the
+    panel, contributors to their dashboard, learners to theirs."""
+    if current_user.is_authenticated:
+        from app.auth import redirect_for_role
+        return redirect_for_role(current_user)
+    # The gate page shows only the sign-up form; it needs no data
+    # from the database or the JSON files, so nothing is loaded here.
+    return render_template("landing.html")
 
 
 @bp.route("/stories")
 @login_required
 def select():
-    """Story selection screen: language chips, story cards, progress bars."""
+    """Story selection screen: language chips, story cards, progress bars.
+    When the admin has set first languages in the portal, only those
+    languages are shown; with nothing set, every language shows."""
+    from app.models import get_first_languages
     meta = {e["id"]: e for e in _load_json_data("catalogue.json")}
     records = Story.query.filter_by(status="approved").order_by(Story.title).all()
+    first_languages = get_first_languages()
+    if first_languages is not None:
+        records = [r for r in records if r.language in first_languages]
     stories, progress = [], {}
     for r in records:
         data = load_story(r.id)
@@ -70,25 +76,30 @@ def select():
                         "cover": data.get("cover", "")})
         progress[r.id] = (got, total_possible)
     languages = sorted({s["language"] for s in stories})
+    # Count only the stories actually shown, so the number on the
+    # page matches the cards below it (first languages only).
+    story_count = len(stories)
     return render_template("story/select.html", stories=stories,
-                           progress=progress, languages=languages)
+                           progress=progress, languages=languages,
+                           story_count=story_count)
 
 
 @bp.route("/leaderboard")
 def leaderboard():
-    """Public board: top learners by XP, Duolingo style."""
+    """Public board: every learner, ranked by XP (then streak, then name).
+
+    The top 10 are shown in the list. A signed-in learner always sees
+    where they stand: their row is highlighted in the list, or shown
+    separately below it when they sit outside the top 10.
+    """
     from app import gamification
-    from app.models import User
-    rows = []
-    for user in User.query.filter_by(role="learner").all():
-        xp = gamification.total_xp(user.id)
-        if xp <= 0:
-            continue
-        rows.append({"username": user.username, "xp": xp,
-                     "level": gamification.level_for(xp)[0],
-                     "streak": gamification.streak_days(user.id)})
-    rows.sort(key=lambda r: r["xp"], reverse=True)
-    return render_template("leaderboard.html", rows=rows[:10])
+    rows = gamification.leaderboard_rows()
+    my_row = None
+    if current_user.is_authenticated and current_user.role == "learner":
+        my_row = next((r for r in rows
+                       if r["username"] == current_user.username), None)
+    return render_template("leaderboard.html", rows=rows[:10],
+                           my_row=my_row, total_learners=len(rows))
 
 
 @bp.route("/story/<story_id>")
@@ -174,10 +185,12 @@ def dashboard():
 
     from app import gamification
     game = gamification.summary(current_user.id)
+    story_count = Story.query.filter_by(status="approved").count()
 
     return render_template("story/dashboard.html", total_points=total_points,
                            total_possible=total_possible, story_rows=story_rows,
-                           stories_started=len(per_story), game=game)
+                           stories_started=len(per_story), game=game,
+                           story_count=story_count)
 
 
 @bp.route("/sw.js")

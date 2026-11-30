@@ -3,6 +3,7 @@
 <h1>Contribute a story</h1>
 <p>Upload a story script as JSON plus the native-speaker MP3 clips it uses.
 An admin reviews every upload before learners can see it.</p>
+<p><a class="btn secondary" href="{{ url_for('contribute.dashboard') }}">Back to dashboard</a></p>
 <form method="post" enctype="multipart/form-data" class="auth form upload">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Story title <input name="title" required></label>

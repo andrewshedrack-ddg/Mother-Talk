@@ -92,6 +92,43 @@ def upload():
     return render_template("contribute/upload.html", uploads=my_uploads())
 
 
+@bp.route("/dashboard")
+@roles_required("contributor", "admin")
+def dashboard():
+    """A contributor's own work: their stories, their review status,
+    and the audio clips they recorded. Admins see every story and clip."""
+    stories = my_uploads()
+    total = len(stories)
+    pending_count = sum(1 for s in stories if s.status == "pending")
+    approved_count = sum(1 for s in stories if s.status == "approved")
+
+    if current_user.role == "admin":
+        recordings = AudioRecording.query.order_by(AudioRecording.id.desc()).all()
+    else:
+        recordings = (AudioRecording.query
+                      .filter_by(contributor_id=current_user.id)
+                      .order_by(AudioRecording.id.desc()).all())
+    audio_count = len(recordings)
+
+    # Audio clips per story, for the My stories table.
+    audio_counts = {}
+    for rec in recordings:
+        audio_counts[rec.story_id] = audio_counts.get(rec.story_id, 0) + 1
+
+    # Story titles for the audio list (a clip may outlive its story
+    # if the story was rejected, so fall back to the story id).
+    story_titles = {s.id: s.title for s in stories}
+
+    return render_template("contribute/dashboard.html",
+                           stories=stories, total=total,
+                           pending_count=pending_count,
+                           approved_count=approved_count,
+                           audio_count=audio_count,
+                           recordings=recordings,
+                           audio_counts=audio_counts,
+                           story_titles=story_titles)
+
+
 def my_uploads():
     if current_user.role == "admin":
         return Story.query.order_by(Story.created.desc()).all()

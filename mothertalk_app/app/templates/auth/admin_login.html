@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Admin login</h2>
+<p class="section-sub">For Andrew and Anita only. Two things are checked: your name and your secret code. After that, your authenticator app asks for a code.</p>
+<form method="post" class="auth">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="username" required autocomplete="username" placeholder="Your username"></label>
+  <label>Secret code
+    <span class="pw-wrap">
+      <input type="password" name="secret_code" required inputmode="numeric" autocomplete="off" placeholder="Your secret code">
+      <button type="button" class="pw-toggle">Show</button>
+    </span>
+  </label>
+  <button type="submit">Continue</button>
+</form>
+{% endblock %}
