@@ -1,8 +1,8 @@
-/* ==========================================================================
-   MotherTalk — "Cream & Clay" theme.
-   Cream and brown, woven cultural patterns, calm well-spaced layout.
-   Palette: deep coffee brown, warm caramel, soft sand, warm cream paper.
-   ========================================================================== */
+
+
+
+
+
 
 :root {
   --brown-950: #241407;
@@ -113,8 +113,8 @@ main {
   padding: var(--space-xl) clamp(1.1rem, 4vw, 2rem) var(--space-xl);
 }
 
-/* Sticky footer: the page always fills the screen, so the
-   footer sits at the bottom and no pale gap shows under it. */
+
+
 html { background: var(--cream); }
 body { display: flex; flex-direction: column; min-height: 100vh; }
 main { flex: 1 0 auto; width: 100%; }
@@ -196,7 +196,7 @@ form button[type="submit"] { margin-top: 1.3rem; }
 .hero-stats strong { font-family: Georgia, serif; font-size: 1.7rem; color: var(--tan); }
 .hero-stats span { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #e8dcc6; }
 
-/* ---------- The artwork, centred (Andrew's piece) ---------- */
+
 .hero-art {
   margin: var(--space-lg) auto 0;
   max-width: 780px;
@@ -357,8 +357,8 @@ form button[type="submit"] { margin-top: 1.3rem; }
   padding: .55rem 1rem; color: var(--brown-800); font-size: .95rem;
 }
 
-/* Streak badge on the leaderboard: a small pill with the flame and the
-   number of days, so the streak is easy to see and compare at a glance. */
+
+
 .streak-pill {
   flex: none; font-size: .82rem; font-weight: 700; color: var(--brown-800);
   background: var(--sand-soft); border: 1px solid var(--gold-soft);
@@ -366,7 +366,7 @@ form button[type="submit"] { margin-top: 1.3rem; }
 }
 .streak-pill.is-zero { color: var(--ink-soft); background: transparent; border-color: var(--line); }
 
-/* ---------- Admin panel: pending-story cards ---------- */
+
 .pending-card {
   display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
   border: 1px solid var(--line); border-radius: var(--radius);
@@ -379,7 +379,7 @@ form button[type="submit"] { margin-top: 1.3rem; }
 .pending-info small { color: var(--ink-soft); font-size: .85rem; }
 .pending-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
 
-/* ---------- Panels, tables (admin / contribute) ---------- */
+
 .panel-section {
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 1.7rem clamp(1.2rem, 3vw, 2rem); box-shadow: var(--shadow-sm);
@@ -413,7 +413,7 @@ footer { background: var(--brown-900); color: #e8dcc6; }
   #choices button { width: 100%; }
 }
 
-/* ---------- Colouring Studio (process 6.0) ---------- */
+
 .art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 1rem; }
 .art-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: block; text-decoration: none; transition: transform .14s, box-shadow .14s; }
 .art-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
@@ -436,7 +436,7 @@ footer { background: var(--brown-900); color: #e8dcc6; }
 .tip { text-align: center; color: var(--ink-soft); font-size: .9rem; margin: .8rem 0; }
 .studio-actions { display: flex; gap: .8rem; margin-top: .4rem; flex-wrap: wrap; }
 
-/* ---------- Auth gate (front door: sign up / log in side by side) ---------- */
+
 .gate-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem;
   align-items: start; margin-top: var(--space-lg);
@@ -445,7 +445,7 @@ footer { background: var(--brown-900); color: #e8dcc6; }
   .gate-grid { grid-template-columns: 1fr; }
 }
 
-/* ---------- Admin panel shell (sidebar + content) ---------- */
+
 .admin-shell { display: flex; gap: 1.6rem; align-items: flex-start; }
 .admin-side {
   flex: 0 0 210px; position: sticky; top: 84px;
@@ -463,13 +463,13 @@ footer { background: var(--brown-900); color: #e8dcc6; }
 .admin-main { flex: 1 1 auto; min-width: 0; }
 .admin-main .panel-section, .admin-main #overview { scroll-margin-top: 90px; }
 
-/* Wide tables scroll sideways inside their card instead of pushing
-   the page wider than the screen (Users, Stories, Activity, Database,
-   and the dashboard tables). */
+
+
+
 .table-scroll { overflow-x: auto; }
 .table-scroll table.report { margin: .4rem 0 .6rem; }
 
-/* ---------- Status pill (contributor dashboard) ---------- */
+
 .status-pill {
   display: inline-block; font-size: .8rem; font-weight: 700;
   border-radius: 999px; padding: .15rem .65rem; border: 1px solid var(--line);
@@ -483,18 +483,18 @@ footer { background: var(--brown-900); color: #e8dcc6; }
   .admin-side h2 { margin-bottom: .5rem; }
   .admin-side nav { flex-direction: row; flex-wrap: wrap; gap: .35rem; }
   .admin-side nav a { padding: .45rem .6rem; font-size: .88rem; }
-  /* The top bar holds many links once logged in; let them wrap neatly
-     instead of squeezing the brand off the screen. */
+  
+
   .topbar { flex-wrap: wrap; gap: .4rem; }
   .topbar nav { flex-wrap: wrap; gap: .15rem .6rem; }
   .topbar nav a { padding: .3rem .4rem; }
 }
 
-/* ---------- Lively front door (landing + auth pages) ---------- */
-/* The front door should feel warm and alive, not flat. These styles
-   add a soft glow behind the panels, a gentle rise-in when the page
-   loads, panels that lift a little on hover, and buttons that feel
-   like buttons. The Cream & Clay colours stay the same. */
+
+
+
+
+
 
 body {
   background:
@@ -524,7 +524,7 @@ body {
 .gate-grid .panel-section h2 { margin-bottom: .3rem; }
 .gate-grid .panel-section p { color: var(--ink-soft); }
 
-/* Buttons: warm caramel gradient, lift on hover, press on click. */
+
 button, .btn, .cta {
   background: linear-gradient(135deg, var(--caramel), #9c6a3e);
   border-color: #9c6a3e;
@@ -551,8 +551,8 @@ form input:focus, form select:focus, form textarea:focus {
   box-shadow: 0 0 0 4px rgba(176, 125, 79, .28);
 }
 
-/* Password rules: a live checklist under the password field.
-   Each rule lights up green with a tick as soon as it is met. */
+
+
 .pw-rules {
   list-style: none; margin: .5rem 0 0; padding: 0;
   font-size: .9rem; color: var(--ink-soft);
@@ -565,18 +565,18 @@ form input:focus, form select:focus, form textarea:focus {
 .pw-rules li.ok { color: #2e7d4f; font-weight: 600; }
 .pw-rules li.ok::before { content: "\2713"; color: #2e7d4f; }
 
-/* --- Leaderboard, profile and display pictures (24 Nov) --- */
 
-/* Single sign-up form on the front door: one centred column. */
+
+
 .auth-single { max-width: 520px; margin: 0 auto; }
 .gate-login { text-align: center; margin: .2rem 0 1rem; color: var(--ink-soft); }
 .gate-login a { font-weight: 700; }
 
-/* Front door actions: the two doors, Join free and Log in, centred. */
+
 .gate-actions { text-align: center; margin: 1.6rem 0 0; }
 .gate-actions .cta { margin: .3rem .4rem; }
 
-/* Profile link in the top bar, with a small round picture. */
+
 .nav-profile { display: inline-flex; align-items: center; gap: .4rem; }
 .nav-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--caramel); }
 
@@ -590,10 +590,10 @@ form input:focus, form select:focus, form textarea:focus {
 .board-avatar-initials { display: inline-flex; align-items: center; justify-content: center; background: var(--sand-soft); color: var(--brown-800); font-weight: 700; font-size: .85rem; }
 .board-card { align-items: center; }
 
-/* Story cards: the quiz points line, with the XP up for grabs. */
+
 .quiz-points { font-weight: 700; color: var(--brown-800); }
 
-/* Story cards lift a little on hover, like the panels on the front door. */
+
 .card { transition: transform .18s ease, box-shadow .18s ease; }
 .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 
@@ -605,8 +605,8 @@ form input:focus, form select:focus, form textarea:focus {
 .profile-who p { margin: .15rem 0; color: var(--ink-soft); }
 .contrib-code { background: #fdf6e3; border: 1px solid var(--gold-soft); border-left: 5px solid var(--caramel); padding: .6rem .9rem; border-radius: 8px; color: var(--brown-800); }
 
-/* Avatar picker: one compact row of small cartoon choices, the chosen
-   one ringed. Three across on a phone, six across on a wider screen. */
+
+
 .avatar-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: .6rem; margin: .6rem 0; }
 @media (max-width: 560px) { .avatar-grid { grid-template-columns: repeat(3, 1fr); } }
 .avatar-choice { display: flex; flex-direction: column; align-items: center; gap: .3rem; cursor: pointer; padding: .5rem .3rem; border: 2px solid var(--line); border-radius: 12px; text-align: center; font-size: .75rem; font-weight: 600; color: var(--brown-800); transition: border-color .15s ease, transform .15s ease; }
@@ -616,7 +616,7 @@ form input:focus, form select:focus, form textarea:focus {
 .avatar-choice img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--caramel); }
 .avatar-grid .btn { grid-column: 1 / -1; justify-self: start; }
 
-/* Show / hide password: the small button inside a password field. */
+
 .pw-wrap { position: relative; display: block; }
 .pw-wrap input { width: 100%; padding-right: 4.2rem; }
 .pw-toggle {

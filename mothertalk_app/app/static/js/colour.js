@@ -1,9 +1,9 @@
-/* MotherTalk Colouring Studio (Flask) — fill + brush on layered canvases.
- * Ported from the static site's app.js painting code. The learner's paint
- * lives on a separate layer UNDER the transparent line art, so the black
- * outlines are always drawn on top and colour can never cover them.
- * Finishing an artwork POSTs the painting to /colouring/finish (+15 XP
- * the first time per artwork; repainting earns nothing more). */
+
+
+
+
+
+
 (function () {
   var paintColor = "#c2571b", paintTool = "fill", brushSize = 10;
   var canvas, ctx, paintCanvas, pctx, lineImg;
@@ -87,9 +87,9 @@
     } catch (e) {}
   }
 
-  /* Tap-to-fill: flood fill from the tapped pixel, stopping at dark lines.
-   * The fill runs on the visible composite, then only the changed pixels
-   * are copied onto the paint layer (under the line art). */
+  
+
+
   function floodFill(sx, sy) {
     if (!artW || !artH) return;
     sx = Math.max(0, Math.min(artW - 1, sx | 0));
@@ -142,8 +142,8 @@
   function bindPaint() {
     var c = document.getElementById("paint-canvas");
     if (!c) return;
-    /* Direct property assignment (not addEventListener) guarantees exactly
-     * one handler per event, no matter how many times this runs. */
+    
+
     c.onpointerdown = function (ev) {
       ev.preventDefault();
       if (!artW || !artH || !pctx) return;
@@ -201,8 +201,8 @@
   pctx = paintCanvas.getContext("2d");
   lineImg = new Image();
   lineImg.onload = function () {
-    /* Work at most at 640px on the long edge: paint stays fast on phones
-     * and the line art is still drawn crisply at display size. */
+    
+
     var MAX = 640;
     var k = Math.min(1, MAX / Math.max(lineImg.naturalWidth, lineImg.naturalHeight));
     artW = Math.max(1, Math.round(lineImg.naturalWidth * k));

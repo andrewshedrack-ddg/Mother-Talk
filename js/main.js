@@ -1,11 +1,11 @@
 // main.js
-// Tabs, switching between views, the buttons that live outside the
-// story and colouring code, and the startup steps. This file loads
-// last, after storage, progress, stories, colouring and board.
 
-// The tabs at the top of this side's page. Other views (player,
-// quiz, done) hide the tabs while they are shown. The list is read
-// from the page itself, so each side shows only its own tabs.
+
+
+
+
+
+
 const TAB_VIEWS = [...document.querySelectorAll(".tab")].map(t => t.dataset.view);
 
 function show(viewId) {
@@ -34,7 +34,7 @@ document.getElementById("btn-practise").addEventListener("click", () => {
   const sc = currentScene(); if (sc && sc.native) { speakSlow(sc.native, story._code); const n = document.getElementById("practise-note"); if (n) n.hidden = false; }
 });
 
-// Leaving a story stops any speech that is still playing.
+
 document.getElementById("btn-quit").addEventListener("click", () => {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   show("view-home");
@@ -45,13 +45,13 @@ document.getElementById("btn-start").addEventListener("click", () => {
   document.getElementById("region-boxes").scrollIntoView({ behavior: "smooth" });
 });
 
-// Startup. Each step is guarded so one failure cannot stop the rest.
+
 (function boot() {
   try { updateStreak(); } catch (e) {}
   try { refreshBadges(); } catch (e) {}
   try { renderGoal(); } catch (e) {}
   try { loadCatalogue().then(() => {
-    // The Languages page can send a learner straight into a story.
+    
     const want = store.get("mt_play_story", "");
     if (!want) return;
     store.set("mt_play_story", "");
@@ -60,7 +60,7 @@ document.getElementById("btn-start").addEventListener("click", () => {
   }).catch(() => {}); } catch (e) {}
   try { renderTaste(); } catch (e) {}
   try { bindPaint(); } catch (e) {}
-  // Logo + modal logo use the embedded data URI from the previous build step.
+  
   const li = document.getElementById("logo-img");
   if (li && !li.src) li.src = LOGO_URI;
   show("view-home");

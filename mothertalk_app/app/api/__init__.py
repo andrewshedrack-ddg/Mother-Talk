@@ -1,10 +1,3 @@
-"""Public JSON API.
-
-Languages and stories are served from the JSON data files in /data and
-/stories, so new content is added by dropping in a file, never by
-retyping content into code. The web pages and any future mobile app
-all read from these same endpoints.
-"""
 import json
 import os
 
@@ -26,7 +19,6 @@ def _load_data(name):
 
 @bp.route("/languages")
 def languages():
-    """Every language on the platform, straight from data/languages.json."""
     return jsonify(_load_data("languages.json"))
 
 
@@ -40,7 +32,6 @@ def language(code):
 
 @bp.route("/stories")
 def stories():
-    """The story catalogue: metadata only, full text via /api/stories/<id>."""
     out = []
     for entry in _load_data("catalogue.json"):
         out.append({
@@ -63,11 +54,6 @@ def story(story_id):
 
 @bp.route("/leaderboard")
 def leaderboard():
-    """Every learner, ranked by XP (then streak, then name).
-
-    Same ranking as the leaderboard page. Usernames and levels only,
-    no private data. Returns all learners, not just the top 10.
-    """
     rows = gamification.leaderboard_rows()
     return jsonify({"leaderboard": rows, "total_learners": len(rows)})
 

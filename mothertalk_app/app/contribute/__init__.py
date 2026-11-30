@@ -1,4 +1,3 @@
-"""Contributor uploads: story JSON scripts plus native-speaker MP3s. Admins approve them."""
 import json
 import os
 import re
@@ -16,7 +15,6 @@ ALLOWED_AUDIO = {".mp3"}
 
 
 def slug(text):
-    """Turn a title into a safe file id: 'Wanjiru's Day' -> 'wanjirus-day'."""
     text = text.lower().strip()
     text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
     return text or "story"
@@ -61,7 +59,6 @@ def upload():
         with open(os.path.join(stories_dir, story_id + ".json"), "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        # Native-speaker audio clips. Filenames are referenced from the story JSON.
         audio_dir = current_app.config["AUDIO_DIR"]
         os.makedirs(audio_dir, exist_ok=True)
         saved = 0
@@ -95,8 +92,6 @@ def upload():
 @bp.route("/dashboard")
 @roles_required("contributor", "admin")
 def dashboard():
-    """A contributor's own work: their stories, their review status,
-    and the audio clips they recorded. Admins see every story and clip."""
     stories = my_uploads()
     total = len(stories)
     pending_count = sum(1 for s in stories if s.status == "pending")
@@ -115,8 +110,6 @@ def dashboard():
     for rec in recordings:
         audio_counts[rec.story_id] = audio_counts.get(rec.story_id, 0) + 1
 
-    # Story titles for the audio list (a clip may outlive its story
-    # if the story was rejected, so fall back to the story id).
     story_titles = {s.id: s.title for s in stories}
 
     return render_template("contribute/dashboard.html",

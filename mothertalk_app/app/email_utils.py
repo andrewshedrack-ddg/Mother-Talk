@@ -1,10 +1,3 @@
-# email_utils: confirmation and welcome email for new accounts.
-# A user signs up, gets a confirmation email with a link, clicks it,
-# and the account is verified; a welcome email follows. All settings
-# come from the environment (SMTP_HOST, SMTP_PORT, SMTP_USER,
-# SMTP_PASSWORD, SMTP_FROM), never from this file. When no SMTP login
-# is set, sending is skipped with a warning and sign-up still works,
-# so a missing mail login never blocks an account.
 import os
 import smtplib
 import ssl
@@ -18,7 +11,6 @@ CONFIRM_MAX_AGE = 24 * 3600  # a confirmation link works for one day
 
 
 def mail_configured():
-    """True when an SMTP login is set, so mail can actually be sent."""
     return bool(os.environ.get("SMTP_HOST")
                 and os.environ.get("SMTP_USER")
                 and os.environ.get("SMTP_PASSWORD"))
@@ -34,8 +26,6 @@ def confirm_token(user_id):
 
 
 def verify_confirm_token(token):
-    """The user id from a confirmation token, or None when it is
-    bad or older than one day."""
     try:
         return _serializer().loads(token, salt=CONFIRM_SALT,
                                    max_age=CONFIRM_MAX_AGE)
@@ -44,10 +34,6 @@ def verify_confirm_token(token):
 
 
 def _send(to_address, subject, body_text):
-    """Send one plain-text email. Returns True when it went out.
-    Never raises into the request: a mail failure is logged and
-    the account flow carries on, so a bad mail login cannot break
-    sign-up or confirmation."""
     if not mail_configured():
         current_app.logger.warning("Mail not configured; skipped email to %s", to_address)
         return False
@@ -74,8 +60,6 @@ def _send(to_address, subject, body_text):
 
 
 def send_confirmation_email(user):
-    """The confirmation email: a link that proves the address is
-    theirs. Returns True when it went out."""
     token = confirm_token(user.id)
     link = url_for("auth.confirm_email", token=token, _external=True)
     body = (
@@ -103,9 +87,6 @@ def send_welcome_email(user):
 
 
 def send_reset_otp_email(user, code):
-    """The password-reset code: a 6-digit number sent to the address
-    the account was registered with. It works for 10 minutes, and
-    only once. Returns True when it went out."""
     body = (
         f"Karibu, {user.username}!\n\n"
         "You asked to reset your MotherTalk password. Your code is:\n\n"

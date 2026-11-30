@@ -1,8 +1,8 @@
 // progress.js
-// XP, levels, streaks and the daily goal. All numbers come from
-// localStorage (see storage.js) and are shown in the page header.
 
-// Levels are Swahili titles. Each pair is [XP needed, title].
+
+
+
 const LEVELS = [
   [0, "Mgeni"], [50, "Mwanafunzi"], [150, "Msomi"],
   [300, "Mpenda Lugha"], [500, "Shujaa"], [800, "Mzee"]
@@ -24,7 +24,7 @@ function nextLevel(xp) {
   return null;
 }
 
-// How far through the current level, as a percentage for the bar.
+
 function levelProgress(xp) {
   let current = LEVELS[0];
   let next = null;
@@ -38,7 +38,7 @@ function levelProgress(xp) {
   return Math.round(100 * (xp - current[0]) / (next[0] - current[0]));
 }
 
-// Give XP and update the daily total at the same time, so the two
+
 // numbers can never disagree.
 function addXP(n) {
   store.set("mt_xp", store.get("mt_xp", 0) + n);
@@ -51,7 +51,7 @@ function addXP(n) {
   renderGoal();
 }
 
-// One streak point per day. A gap of a day or more restarts the count.
+
 function updateStreak() {
   const streak = store.get("mt_streak", { count: 0, last: "" });
   const today = todayKey();

@@ -1,8 +1,8 @@
 // stories.js
-// The story player: the story list, scenes, choices, quizzes and
-// the speech buttons. Stories are plain JSON files in data/.
 
-// Phrases taken from inside the stories, so learners hear the words
+
+
+
 // the characters actually speak.
 const TASTE = [
   { phrase: "W\u0129mwega, m\u0169geni!", meaning: "How are you, visitor!", lang: "Kikuyu", flag: "ke", story: "Wanjiru\u2019s Market Day" },
@@ -32,9 +32,9 @@ function renderTaste() {
   });
 }
 
-// Two languages first: Swahili and Kikuyu. The other story files
-// stay in data/ for later, and the filter below is the only place
-// the choice is made, so adding a language back is one line.
+
+
+
 const FIRST_LANGUAGES = ["Swahili", "Kikuyu"];
 
 // Real flag images: emoji flags break on Windows.
@@ -43,18 +43,18 @@ function flagImg(code, cls) {
     escapeHtml(code) + '.png" alt="" loading="lazy">';
 }
 
-// The story being played, and where the learner is inside it.
+
 let catalogue = [], story = null, sceneId = null;
-// Where the learner goes after the current scene's quiz. A choice
+
 // sets this; advanceStory uses it, then clears it.
 let nextSceneId = null;
 let pendingQuizzes = [], quizIndex = 0, runXP = 0, runCorrect = 0, runTotal = 0;
 
 const REGION_ORDER = ["Kenya", "Uganda", "Tanzania"];
 
-// Build the story list on the home page, grouped by country.
-// Stories the admin approved from contributors are added after the
-// built-in ones, so a learner sees them in the same list.
+
+
+
 async function loadCatalogue() {
   const res = await fetch("data/stories.json");
   catalogue = await res.json();
@@ -99,20 +99,20 @@ async function loadCatalogue() {
 }
 
 async function startStory(meta) {
-  // An approved community story carries its scenes with it; a
-  // built-in story is fetched from its JSON file instead.
+  
+  
   story = meta.data || (await (await fetch(meta.file)).json());
   story._flag = meta.flag || "";
   story._language = meta.language || "";
   story._code = (meta.language === "Swahili") ? "sw-KE" : null;
   runXP = 0; runCorrect = 0; runTotal = 0;
   sceneId = story.start;
-  renderScene(); // shows the player, or the quiz if the first scene has none
+  renderScene(); 
 }
 
 function currentScene() { return story.scenes[sceneId]; }
 
-// Show one scene: the words, the culture note and the choices.
+
 // A scene with no choices goes straight to its quiz.
 function renderScene() {
   const sc = currentScene();
@@ -140,9 +140,9 @@ function renderScene() {
   else show("view-player");
 }
 
-// The learner picked a choice. Show the reply, then Continue.
-// Continue quizzes the scene just read, and only then moves on.
-// The destination is remembered, not jumped to yet: moving now
+
+
+
 // would make the next step skip a scene entirely.
 function pickChoice(choice, btn) {
   document.querySelectorAll("#choices button").forEach(b => { b.disabled = true; });
@@ -154,19 +154,19 @@ function pickChoice(choice, btn) {
   cont.onclick = () => { nextSceneId = choice.next; afterSceneText(currentScene()); };
 }
 
-// After reading a scene: run its quiz, or move on if it has none.
+
 function afterSceneText(sc) {
   pendingQuizzes = (sc.quizzes || []).slice(); quizIndex = 0;
   if (pendingQuizzes.length > 0) { renderQuiz(); show("view-quiz"); }
   else advanceStory();
 }
 
-// Move on after a scene's quiz. Go where the choice pointed, if
-// one was picked; otherwise go to the next scene in order. At the
+
+
 // last scene, finish the story.
-// renderScene picks the right view itself, so this never forces the
-// player over the top of a quiz: that is what used to strand the
-// learner on the final scene with a dead Continue button.
+
+
+
 function advanceStory() {
   if (nextSceneId && story.scenes[nextSceneId]) {
     sceneId = nextSceneId;
@@ -198,7 +198,7 @@ function renderQuiz() {
   });
 }
 
-// One quiz answer. A correct answer is worth 10 XP, given at once.
+
 function answerQuiz(q, idx, btn) {
   document.querySelectorAll("#quiz-options button").forEach(b => { b.disabled = true; });
   const correct = idx === q.answer;
@@ -216,7 +216,7 @@ function answerQuiz(q, idx, btn) {
   };
 }
 
-// The story is finished. The 25 XP bonus is given once per story.
+
 function finishStory() {
   const done = store.get("mt_done", []);
   if (!done.includes(story.id)) {
@@ -230,9 +230,9 @@ function finishStory() {
   show("view-done");
 }
 
-// Voice: uses the device speech engine. When a language code is known
-// (Swahili today), it is set on the utterance so the device picks the
-// closest matching voice. Real native-speaker recordings will replace
+
+
+
 // this synthetic voice phrase by phrase.
 function speakRate(text, lang, rate) {
   if (!("speechSynthesis" in window)) { alert("Speech is not supported in this browser."); return; }

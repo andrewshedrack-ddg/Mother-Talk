@@ -1,9 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-{# The dashboard greets the learner by their nickname (username),
-   the name they chose to be called by, with their display picture
-   beside it. The level title (Mgeni, Mwanafunzi, ...) is their rank
-   in the language, and it climbs as they earn XP. #}
+
 <div class="dash-head">
   {% if current_user.avatar %}
   <img class="dash-avatar" src="{{ url_for('static', filename=current_user.avatar) }}" alt="Your display picture">

@@ -1,4 +1,3 @@
-"""SSAD process 2: story engine. Stories live as JSON files; the catalogue lives in the DB."""
 import json
 import os
 from flask import Blueprint, render_template, jsonify, request, current_app, abort, send_file
@@ -10,7 +9,6 @@ bp = Blueprint("story", __name__)
 
 
 def load_story(story_id):
-    """Read one story JSON file. Returns None if the file is missing or broken."""
     path = os.path.join(current_app.config["STORIES_DIR"], story_id + ".json")
     if not os.path.isfile(path):
         return None
@@ -38,23 +36,15 @@ def _load_json_data(name):
 
 @bp.route("/")
 def landing():
-    """Front door. Logged-out visitors get the sign-up / log-in gate.
-    Logged-in users go straight to their own homepage: admins to the
-    panel, contributors to their dashboard, learners to theirs."""
     if current_user.is_authenticated:
         from app.auth import redirect_for_role
         return redirect_for_role(current_user)
-    # The gate page shows only the sign-up form; it needs no data
-    # from the database or the JSON files, so nothing is loaded here.
     return render_template("landing.html")
 
 
 @bp.route("/stories")
 @login_required
 def select():
-    """Story selection screen: language chips, story cards, progress bars.
-    When the admin has set first languages in the portal, only those
-    languages are shown; with nothing set, every language shows."""
     from app.models import get_first_languages
     meta = {e["id"]: e for e in _load_json_data("catalogue.json")}
     records = Story.query.filter_by(status="approved").order_by(Story.title).all()
@@ -76,8 +66,6 @@ def select():
                         "cover": data.get("cover", "")})
         progress[r.id] = (got, total_possible)
     languages = sorted({s["language"] for s in stories})
-    # Count only the stories actually shown, so the number on the
-    # page matches the cards below it (first languages only).
     story_count = len(stories)
     return render_template("story/select.html", stories=stories,
                            progress=progress, languages=languages,
@@ -86,12 +74,6 @@ def select():
 
 @bp.route("/leaderboard")
 def leaderboard():
-    """Public board: every learner, ranked by XP (then streak, then name).
-
-    The top 10 are shown in the list. A signed-in learner always sees
-    where they stand: their row is highlighted in the list, or shown
-    separately below it when they sit outside the top 10.
-    """
     from app import gamification
     rows = gamification.leaderboard_rows()
     my_row = None
@@ -128,8 +110,6 @@ def scene_json(story_id, scene_id):
 @bp.route("/api/choice", methods=["POST"])
 @login_required
 def record_choice():
-    """Record one learner choice in PROGRESS (ERD: one row per learner
-    and story). Expects JSON: {story_id, scene_id, choice_index}."""
     from datetime import datetime
 
     from app import gamification
@@ -166,7 +146,6 @@ def record_choice():
 @bp.route("/dashboard")
 @login_required
 def dashboard():
-    """Learner dashboard: points, stories started, per-story scores, learning streak."""
     attempts = QuizResult.query.filter_by(user_id=current_user.id).order_by(QuizResult.created).all()
     total_points = sum(a.score for a in attempts)
     total_possible = sum(a.total for a in attempts)
@@ -195,6 +174,5 @@ def dashboard():
 
 @bp.route("/sw.js")
 def service_worker():
-    """Serve the service worker from the site root so its scope covers every page."""
     return send_file(os.path.join(current_app.static_folder, "sw.js"),
                      mimetype="application/javascript")

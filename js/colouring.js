@@ -1,16 +1,16 @@
 // colouring.js
-// The Colouring Studio: the gallery of 30 pictures, painting with
-// fill or brush, saving a finished painting, and the +15 XP award.
 
-// The first colour on the wheel. The wheel lets the learner pick any
+
+
+
 // colour after that.
 const START_COLOR = "#c2571b";
 let paintColor = START_COLOR, paintTool = "fill", brushSize = 10;
 let canvas, ctx, paintCanvas, pctx, lineImg;
 let undoStack = [], artW = 0, artH = 0, currentArtId = null, painting = false;
 
-// All 30 artworks. Each data file defines one list, COLORING_ARTS_A
-// to COLORING_ARTS_P. A missing file just counts as an empty list,
+
+
 // so the gallery still works.
 function allArts() {
   const lists = [
@@ -34,7 +34,7 @@ function allArts() {
   return lists.flat();
 }
 
-// The gallery. A saved painting is shown as the thumbnail, so the
+
 // learner can see their own work at a glance.
 function renderArtGallery() {
   const colored = store.get("mt_colored", []);
@@ -52,9 +52,9 @@ function renderArtGallery() {
   });
 }
 
-// The painting lives on its own layer UNDER the black line art.
-// Outlines are always drawn on top, so colour can never cover them
-// and paint always looks like it stays inside the lines.
+
+
+
 function renderComposite() {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, artW, artH);
@@ -74,8 +74,8 @@ function openStudio(art) {
   pctx = paintCanvas.getContext("2d");
   lineImg = new Image();
   lineImg.onload = () => {
-    // Work at most at 640px on the long edge: paint stays fast on
-    // phones and the line art is still drawn crisply at display size.
+    
+    
     const MAX = 640;
     const k = Math.min(1, MAX / Math.max(lineImg.naturalWidth, lineImg.naturalHeight));
     artW = Math.max(1, Math.round(lineImg.naturalWidth * k));
@@ -84,7 +84,7 @@ function openStudio(art) {
     paintCanvas.width = artW; paintCanvas.height = artH;
     undoStack = [];
     renderComposite();
-    // Restore a painting saved earlier on this device (FR-47/FR-48).
+    
     const kept = store.get("mt_saved_art", {})[art.id];
     if (kept) {
       const img = new Image();
@@ -98,7 +98,7 @@ function openStudio(art) {
   document.getElementById("studio").hidden = false;
 }
 
-// Colour wheel: any hue and saturation, plus a lightness slider.
+
 let wheelLight = 0.55, lastHue = 14, lastSat = 0.72;
 function hsvToRgb(h, s, v) {
   h = ((h % 360) + 360) % 360;
@@ -168,9 +168,9 @@ function pushUndo() {
   } catch (e) {}
 }
 
-// Tap-to-fill: flood fill from the tapped pixel, stopping at dark
-// lines. The fill runs on the visible picture, then only the changed
-// pixels are copied onto the paint layer (under the line art).
+
+
+
 function floodFill(sx, sy) {
   if (!artW || !artH) return; // image not ready yet
   sx = Math.max(0, Math.min(artW - 1, sx | 0));
@@ -210,7 +210,7 @@ function floodFill(sx, sy) {
   renderComposite();
 }
 
-// Turn a screen position into a pixel on the painting.
+
 function canvasPoint(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   return {
@@ -219,7 +219,7 @@ function canvasPoint(clientX, clientY) {
   };
 }
 
-// One press on the canvas: fill the area, or start a brush stroke.
+
 function pressAt(x, y) {
   if (paintTool === "fill") { floodFill(x, y); return; }
   painting = true;
@@ -239,8 +239,8 @@ function dragTo(x, y) {
 function bindPaint() {
   const c = document.getElementById("paint-canvas");
   if (!c) return;
-  // Direct property assignment (not addEventListener) means exactly one
-  // handler per event, no matter how many times this runs.
+  
+  
   c.onpointerdown = ev => {
     ev.preventDefault();
     if (!artW || !artH || !pctx) return; // image not ready yet
@@ -298,8 +298,8 @@ document.getElementById("btn-studio-back").addEventListener("click", () => {
   renderArtGallery();
 });
 
-// Save keeps the painting on this device (FR-47/FR-48) and downloads
-// a copy too. The gallery shows the saved painting afterwards.
+
+
 document.getElementById("btn-save-art").addEventListener("click", () => {
   const url = canvas.toDataURL("image/png");
   let kept = false;
@@ -316,7 +316,7 @@ document.getElementById("btn-save-art").addEventListener("click", () => {
   alert(kept ? "Saved! Your painting is kept on this device — open it again any time." : "Downloaded! This device could not keep a copy (storage full).");
 });
 
-// Finish marks the artwork done and gives +15 XP, once per picture.
+
 document.getElementById("btn-finish-art").addEventListener("click", () => {
   const colored = store.get("mt_colored", []);
   if (!colored.includes(currentArtId)) {

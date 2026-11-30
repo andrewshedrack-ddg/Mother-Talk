@@ -1,6 +1,3 @@
-"""Admin portal: dashboard, stories, users, admin accounts, a read-only
-database view, the activity log and settings. Every route here is
-admin-only (roles_required("admin"))."""
 import os
 from urllib.parse import urlparse
 
@@ -19,10 +16,6 @@ bp = Blueprint("admin", __name__)
 
 
 def _back_to(default):
-    """Send the admin back to the admin page they came from (the
-    stories page, the users page...), or to the given page. Only paths
-    inside /admin are accepted, so a forged Referer cannot bounce
-    anyone elsewhere."""
     path = urlparse(request.referrer or "").path
     if path.startswith("/admin"):
         return redirect(path)
@@ -30,8 +23,6 @@ def _back_to(default):
 
 
 def _remove_story(story):
-    """Delete a story and its JSON file. Used by reject (pending) and
-    delete (approved) alike."""
     path = os.path.join(current_app.config["STORIES_DIR"], story.id + ".json")
     if os.path.isfile(path):
         os.remove(path)
@@ -40,16 +31,12 @@ def _remove_story(story):
 
 
 def _mask_code(code):
-    """Secret code, never shown: "Set" when one exists, "Not set"
-    when it does not. No digit of the code is ever displayed."""
     return "Set" if code else "Not set"
 
 
 @bp.route("/")
 @roles_required("admin")
 def panel():
-    """Dashboard: live counts, stories waiting for review, learners,
-    reports, and the latest activity."""
     from app import gamification
 
     pending = Story.query.filter_by(status="pending").order_by(Story.created.desc()).all()
@@ -59,18 +46,13 @@ def panel():
     learner_count = User.query.filter_by(role="learner").count()
     user_count = User.query.count()
 
-    # Learners ranked, same order as the public leaderboard.
     learner_rows = gamification.leaderboard_rows()
 
-    # Report 1: most played stories. PROGRESS holds one row per learner
-    # and story (the design model), so popularity is counted in learners
-    # plus the total scenes they completed.
     most_played = (db.session.query(Progress.story_id, func.count(Progress.id),
                                     func.coalesce(func.sum(Progress.scenes_completed), 0))
                    .group_by(Progress.story_id)
                    .order_by(func.count(Progress.id).desc()).all())
 
-    # Report 2: weakest scores (lowest average quiz percentage per story).
     weak = (db.session.query(QuizResult.story_id,
                              func.sum(QuizResult.score).label("got"),
                              func.sum(QuizResult.total).label("total"))
@@ -101,7 +83,6 @@ def panel():
 @bp.route("/stories")
 @roles_required("admin")
 def stories():
-    """Every story, whatever its status, with approve / reject / delete."""
     all_stories = Story.query.order_by(Story.title).all()
     rows = []
     for s in all_stories:
@@ -149,8 +130,6 @@ def delete_story(story_id):
 @bp.route("/users")
 @roles_required("admin")
 def users():
-    """Every account, with a username search. Role, activate and
-    deactivate actions live here (the dashboard only summarises)."""
     from app import gamification
     query = request.args.get("q", "").strip()
     accounts = User.query
@@ -173,7 +152,6 @@ def users():
 @bp.route("/deactivate/<int:user_id>", methods=["POST"])
 @roles_required("admin")
 def deactivate(user_id):
-    """FR-16: a deactivated account keeps its data but cannot log in."""
     user = User.query.get_or_404(user_id)
     if user.id == current_user.id:
         flash("You cannot deactivate your own account.")
@@ -212,10 +190,6 @@ def set_role(user_id):
                      f"{user.username} is now a {role}.")
         flash(f"{user.username} is now a {role}.")
         if role == "admin" and not user.admission_number:
-            # An admin with no secret code cannot pass the admin login
-            # page. Say so now, while the admin who promoted them is
-            # here to fix it (Accounts page, or the set-admission
-            # command).
             flash(f"{user.username} has no secret code yet. Set one on "
                   "the Accounts page or they cannot log in as admin.")
     return _back_to(url_for("admin.panel"))
@@ -224,8 +198,6 @@ def set_role(user_id):
 @bp.route("/accounts")
 @roles_required("admin")
 def accounts():
-    """Admin accounts only: who they are, whether two-factor is on,
-    and their (masked) secret code."""
     admins = User.query.filter_by(role="admin").order_by(User.username).all()
     rows = [{"user": u, "masked_code": _mask_code(u.admission_number),
              "two_factor": bool(u.totp_secret)} for u in admins]
@@ -235,9 +207,6 @@ def accounts():
 @bp.route("/accounts/create", methods=["POST"])
 @roles_required("admin")
 def create_admin_account():
-    """Create a new admin from the portal. Admin accounts can only be
-    created here or with the create-admin command, never from the
-    public register page."""
     username = request.form.get("username", "").strip()
     full_name = request.form.get("full_name", "").strip()
     admission = request.form.get("admission_number", "").strip()
@@ -270,8 +239,6 @@ def create_admin_account():
 @bp.route("/accounts/password", methods=["POST"])
 @roles_required("admin")
 def change_own_password():
-    """An admin changes their own password only. Nobody can change
-    another admin's password from here."""
     current = request.form.get("current_password", "")
     new = request.form.get("new_password", "")
     confirm = request.form.get("confirm_password", "")
@@ -296,9 +263,6 @@ def change_own_password():
 @bp.route("/accounts/secret-code/<int:user_id>", methods=["POST"])
 @roles_required("admin")
 def set_secret_code(user_id):
-    """Set or change an admin's secret code. The code is what the
-    admin login page checks, so it lives here with the other admin
-    account settings, not on the public site."""
     user = User.query.get_or_404(user_id)
     if user.role != "admin":
         flash("Only admin accounts have a secret code.")
@@ -319,8 +283,6 @@ def set_secret_code(user_id):
     return redirect(url_for("admin.accounts"))
 
 
-# --- Read-only database view. One entry per table: the model, and the
-# column used to order the newest rows first. ---
 DATABASE_TABLES = [
     ("user", User, "created"),
     ("story", Story, "created"),
@@ -332,8 +294,6 @@ DATABASE_TABLES = [
 
 
 def _display_value(column_name, value):
-    """Plain text for one cell. Passwords and authenticator secrets are
-    never shown: the portal only says whether they are set."""
     if column_name == "password_hash":
         return "hashed, hidden"
     if column_name == "totp_secret":
@@ -347,8 +307,6 @@ def _display_value(column_name, value):
 @bp.route("/database")
 @roles_required("admin")
 def database():
-    """Read-only look at the six tables: row count and the 20 newest
-    rows of each. Nothing here can be edited, and no raw SQL runs."""
     tables = []
     for name, model, order_column in DATABASE_TABLES:
         order = getattr(model, order_column)
@@ -378,9 +336,6 @@ def activity():
 @bp.route("/settings", methods=["GET", "POST"])
 @roles_required("admin")
 def settings():
-    """Live settings. Only two can be changed here: the first languages
-    shown to learners, and the daily XP goal. Everything else on the
-    page is display-only."""
     import json
     languages_path = os.path.join(current_app.config["DATA_DIR"], "languages.json")
     with open(languages_path, encoding="utf-8") as f:
@@ -401,8 +356,6 @@ def settings():
         elif goal not in (10, 20, 30):
             flash("Daily goal must be 10, 20 or 30 XP.")
         else:
-            # Choosing every language is the same as no filter at all,
-            # so the setting is cleared and the old behaviour returns.
             if sorted(chosen) == sorted(known_languages):
                 set_site_setting("first_languages", "")
             else:
@@ -418,7 +371,6 @@ def settings():
     if db_uri.startswith("postgresql"):
         db_text = "PostgreSQL (host: " + urlparse(db_uri).hostname + ")"
     else:
-        # File name only, never the full path on this machine.
         db_text = ("SQLite (local file: "
                    + os.path.basename(db_uri.replace("sqlite:///", "")) + ")")
     hours = current_app.config["PERMANENT_SESSION_LIFETIME"].total_seconds() / 3600
@@ -428,7 +380,6 @@ def settings():
         current_languages=get_first_languages(),
         current_goal=get_daily_goal(),
         db_text=db_text,
-        # Folder names only, never the full path on this machine.
         stories_dir=os.path.basename(current_app.config["STORIES_DIR"]),
         audio_dir=os.path.basename(current_app.config["AUDIO_DIR"]),
         data_dir=os.path.basename(current_app.config["DATA_DIR"]),

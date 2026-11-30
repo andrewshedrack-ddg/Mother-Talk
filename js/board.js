@@ -1,11 +1,11 @@
 // board.js
-// The Board (leaderboard), My progress (dashboard), the name the
-// learner picks, and the admin demo portal. On the live site all of
-// this is stored on the device; the Flask version keeps it in a
+
+
+
 // database instead.
 
-// The leaderboard has one row on the live site: the learner themself.
-// The Flask version lists every learner from the database.
+
+
 function renderBoard() {
   const name = store.get("mt_name", "Guest");
   const xp = store.get("mt_xp", 0);
@@ -33,7 +33,7 @@ document.getElementById("btn-save-name").addEventListener("click", () => {
   renderBoard();
 });
 
-// My progress: level, XP, daily goal, streak and finished work.
+
 function renderDashboard() {
   const xp = store.get("mt_xp", 0);
   const streak = store.get("mt_streak", { count: 0 }).count;

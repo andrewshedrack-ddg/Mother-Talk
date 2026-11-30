@@ -1,7 +1,7 @@
-/* MotherTalk story engine (client side).
-   Loads scenes from the JSON API, renders the visual-novel stage,
-   records choices and submits quiz answers. No story text lives here;
-   everything comes from the story JSON files. */
+
+
+
+
 (function () {
   "use strict";
   var sceneId = START;
@@ -59,12 +59,12 @@
     if (scene.culture) { culture.hidden = false; culture.textContent = "Culture note: " + scene.culture; }
     else { culture.hidden = true; }
 
-    // Audio: a real native-speaker recording plays when one exists.
-    // When a Swahili scene has no recording yet, the browser reads
-    // the line aloud instead (speechSynthesis, Swahili voice if the
-    // device has one), so the learner still hears the line. That is
-    // a stand-in only: a native recording replaces it when one is
-    // added. Kikuyu has no browser voice, so Kikuyu scenes without
+    
+    
+    
+    
+    
+    
     // a recording keep the short note and stay silent.
     var say = $("say"), clip = $("clip"), note = $("audio-note");
     if (scene.audio) {
@@ -94,13 +94,13 @@
       note.textContent = "Native-speaker audio for this scene is coming soon.";
     }
 
-    // Voice recognition: the learner speaks the line aloud and the
-    // browser listens, then checks what it heard against the line.
-    // This is listening, not a robot voice: nothing here speaks.
-    // It needs Chrome and a microphone. Chrome offers Swahili
-    // recognition (sw-KE); Kikuyu has no code, so Swahili is used
-    // as the closest one. A word counts if it matches, or if it
-    // is close enough in sound that only a letter or two differs.
+    
+    
+    
+    
+    
+    
+    
     setupSpeaking(scene.native || scene.text || "");
 
     $("reply").textContent = "";
@@ -123,16 +123,16 @@
     if (finalScene && (!scene.quizzes || !scene.quizzes.length)) { showComplete(); }
   }
 
-  // Normalise a phrase for comparison: lower case, letters
-  // and spaces only, so punctuation and capital letters do not
+  
+  
   // count against the learner.
   function wordsOf(text) {
     return (text || "").toLowerCase().replace(/[^a-z\u00e0-\u024f\s]/g, " ")
       .split(/\s+/).filter(function (w) { return w; });
   }
 
-  // How many letter changes turn one word into another.
-  // A small number means the two words sound alike, so the
+  
+  
   // listener can accept a near miss as a good try.
   function wordDistance(a, b) {
     var m = a.length, n = b.length;
@@ -149,8 +149,8 @@
     return prev[n];
   }
 
-  // A heard word counts if it is the same word, or so close
-  // that only a letter or two is different. Short words get
+  
+  
   // less room, long words get a little more.
   function closeWord(target, heard) {
     if (target === heard) { return true; }
@@ -179,8 +179,8 @@
       recog.onresult = function (ev) {
         var heard = ev.results[0][0].transcript || "";
         var target = wordsOf(phrase), got = wordsOf(heard);
-        // Each word in the line counts if the learner said it
-        // exactly, or said something close enough in sound that
+        
+        
         // only a letter or two is different. Words that were
         // not heard at all are listed, so the learner knows
         // what to practise.
