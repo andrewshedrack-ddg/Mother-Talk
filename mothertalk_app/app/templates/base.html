@@ -39,8 +39,10 @@
       </a>
       <a href="{{ url_for('auth.logout') }}">Log out</a>
       {% else %}
+      {% if request.endpoint != 'story.landing' %}
       <a href="{{ url_for('auth.login') }}">Log in</a>
       <a class="nav-cta" href="{{ url_for('auth.register') }}">Join free</a>
+      {% endif %}
       {% endif %}
     </nav>
   </header>
@@ -57,7 +59,6 @@
   <footer>
     <div class="footer-inner">
       <p><strong>MotherTalk</strong> — stories that keep our languages alive.</p>
-      <p class="footer-credit">Story phrases are being reviewed by native speakers.</p>
       <p class="footer-rights">&copy; 2026 MotherTalk. All rights reserved.</p>
     </div>
   </footer>

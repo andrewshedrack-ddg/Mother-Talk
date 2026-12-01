@@ -1,0 +1,42 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_content %}
+<h1>Reports</h1>
+
+<div class="panel-section">
+  <h2>Usage by period</h2>
+  <table class="report">
+    <tr><th>Period</th><th>Learners active</th><th>Quiz attempts</th><th>Story played most</th></tr>
+    {% for p in periods %}
+    <tr><td>{{ p.name }} ({{ p.label }})</td><td>{{ p.learners_active }}</td><td>{{ p.quiz_attempts }}</td><td>{{ p.most_played if p.most_played else "No activity yet" }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="panel-section">
+  <h2>Story popularity</h2>
+  {% if pop_rows %}
+  <table class="report">
+    <tr><th>Story</th><th>Language</th><th>Learners</th><th>Scenes completed</th><th>Finished</th></tr>
+    {% for row in pop_rows %}
+    <tr><td>{{ row.title }}</td><td>{{ row.language }}</td><td>{{ row.learners }}</td><td>{{ row.scenes }}</td><td>{{ row.finished }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="note" style="text-align:left">No activity yet.</p>
+  {% endif %}
+</div>
+
+<div class="panel-section">
+  <h2>Score analysis</h2>
+  {% if score_rows %}
+  <table class="report">
+    <tr><th>Story</th><th>Language</th><th>Average score</th><th>Attempts</th></tr>
+    {% for row in score_rows %}
+    <tr><td>{{ row.title }}</td><td>{{ row.language }}</td><td>{{ row.pct }}% ({{ row.got }}/{{ row.total }})</td><td>{{ row.attempts }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="note" style="text-align:left">No quiz attempts yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

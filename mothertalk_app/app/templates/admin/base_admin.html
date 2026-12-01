@@ -11,6 +11,7 @@
       <a href="{{ url_for('admin.accounts') }}" class="{% if request.endpoint == 'admin.accounts' %}active{% endif %}">Accounts</a>
       <a href="{{ url_for('admin.database') }}" class="{% if request.endpoint == 'admin.database' %}active{% endif %}">Database</a>
       <a href="{{ url_for('admin.activity') }}" class="{% if request.endpoint == 'admin.activity' %}active{% endif %}">Activity</a>
+      <a href="{{ url_for('admin.reports') }}" class="{% if request.endpoint == 'admin.reports' %}active{% endif %}">Reports</a>
       <a href="{{ url_for('admin.settings') }}" class="{% if request.endpoint == 'admin.settings' %}active{% endif %}">Settings</a>
       <a href="{{ url_for('auth.two_factor') }}" class="{% if request.endpoint == 'auth.two_factor' %}active{% endif %}">Two-factor</a>
       <a href="{{ url_for('auth.logout') }}">Log out</a>

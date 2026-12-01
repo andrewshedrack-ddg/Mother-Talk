@@ -1,14 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div class="gate-head">
+<div class="hero">
   <h1>Welcome to MotherTalk</h1>
-  <p>Learn an African language through living stories.</p>
-  <div class="kente"></div>
+  <p>Learn a story by living a story.</p>
+</div>
+
+<div class="about">
+  <h2>About</h2>
+  <p>MotherTalk is a story app that helps young people learn Kikuyu and Swahili, the languages many of us grew up hearing but never fully learned to speak. Instead of word lists and drills, you follow short, interesting stories. You read a scene, hear a native speaker say each line, answer a quick quiz, and earn points as you go.</p>
 </div>
 
 <div class="gate-actions">
   <a class="cta" href="{{ url_for('auth.register') }}">Join free</a>
   <a class="cta ghost" href="{{ url_for('auth.login') }}">Log in</a>
 </div>
+
+<h2 class="mission-title">&#9670; Our mission</h2>
+<div class="mission-box">
+  <p>Across Africa, young people are growing up unable to speak their grandparents' languages. MotherTalk exists to change that. We turn African languages into stories you can love, art you can paint and phrases you can speak out loud, so learning a mother tongue feels like play instead of homework.</p>
+</div>
+
 {% endblock %}

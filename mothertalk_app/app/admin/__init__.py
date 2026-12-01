@@ -80,6 +80,83 @@ def panel():
                            recent=recent)
 
 
+@bp.route("/reports")
+@roles_required("admin")
+def reports():
+    # Reports: story popularity and score analysis, by period
+    # (daily, weekly, monthly, yearly). Data comes from the live
+    # progress and quiz_result tables.
+    from datetime import datetime, timedelta
+
+    now = datetime.utcnow()
+    # Rolling periods: last 24 hours, 7 days, 30 days, 365 days.
+    period_defs = [
+        ("Daily", "Last 24 hours", now - timedelta(hours=24)),
+        ("Weekly", "Last 7 days", now - timedelta(days=7)),
+        ("Monthly", "Last 30 days", now - timedelta(days=30)),
+        ("Yearly", "Last 365 days", now - timedelta(days=365)),
+    ]
+
+    def _story_title(sid):
+        rec = Story.query.get(sid)
+        return (rec.title if rec else sid, rec.language if rec else "")
+
+    def _popularity_for(start):
+        # Stories played in the period, most played first.
+        rows = (db.session.query(Progress.story_id, func.count(Progress.id),
+                                 func.coalesce(func.sum(Progress.scenes_completed), 0))
+                .filter(Progress.last_accessed >= start)
+                .group_by(Progress.story_id)
+                .order_by(func.count(Progress.id).desc()).all())
+        finished_q = (db.session.query(Progress.story_id, func.count(Progress.id))
+                      .filter(Progress.completion_status == "completed",
+                              Progress.last_accessed >= start)
+                      .group_by(Progress.story_id).all())
+        finished_map = dict(finished_q)
+        out = []
+        for sid, learners, scenes in rows:
+            title, language = _story_title(sid)
+            out.append({"title": title, "language": language,
+                        "learners": learners, "scenes": int(scenes),
+                        "finished": finished_map.get(sid, 0)})
+        top = max((r["learners"] for r in out), default=0)
+        for r in out:
+            r["pct"] = round(100 * r["learners"] / top) if top else 0
+        return out
+
+    def _quiz_count_for(start):
+        # Quiz attempts in the period.
+        return QuizResult.query.filter(QuizResult.created >= start).count()
+
+    periods = []
+    for name, label, start in period_defs:
+        stories = _popularity_for(start)
+        periods.append({"name": name, "label": label,
+                        "stories": stories,
+                        "quiz_attempts": _quiz_count_for(start),
+                        "most_played": stories[0]["title"] if stories else None,
+                        "learners_active": sum(r["learners"] for r in stories)})
+
+    # All time: story popularity.
+    pop_rows = _popularity_for(datetime(2000, 1, 1))
+    # All time: score analysis, weakest first.
+    weak = (db.session.query(QuizResult.story_id,
+                             func.sum(QuizResult.score).label("got"),
+                             func.sum(QuizResult.total).label("total"),
+                             func.count(QuizResult.id).label("attempts"))
+            .group_by(QuizResult.story_id).all())
+    score_rows = []
+    for sid, got, total, attempts in weak:
+        title, language = _story_title(sid)
+        score_rows.append({"title": title, "language": language,
+                           "pct": round(100 * got / total) if total else 0,
+                           "got": got, "total": total, "attempts": attempts})
+    score_rows.sort(key=lambda r: r["pct"])
+
+    return render_template("admin/reports.html", periods=periods,
+                           pop_rows=pop_rows, score_rows=score_rows)
+
+
 @bp.route("/stories")
 @roles_required("admin")
 def stories():
